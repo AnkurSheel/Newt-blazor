@@ -10,19 +10,23 @@ public partial class FinancialCardSummary : ComponentBase
     public decimal Amount { get; set; }
 
     [Parameter]
-    public float PercentageChange { get; set; }
+    public float? PercentageChange { get; set; }
 
     [Parameter]
-    public decimal AbsoluteChange { get; set; }
+    public decimal? AbsoluteChange { get; set; }
 
     [Parameter]
     public SummaryType SummaryType { get; set; }
 
     private string GetChangeCssClass()
     {
+        if (!PercentageChange.HasValue || PercentageChange == 0)
+        {
+            return "text-foreground-muted bg-background-page border-outline";
+        }
+
         return PercentageChange switch
         {
-            0 => "text-foreground-muted bg-background-page border-outline",
             _ => IsPositiveOutcome()
                 ? "bg-financial-positive-emphasis/10 text-financial-positive border-financial-positive-emphasis/20"
                 : "bg-trend-negative-emphasis/10 text-trend-negative border-trend-negative-emphasis/20"
@@ -47,7 +51,12 @@ public partial class FinancialCardSummary : ComponentBase
 
     private string GetFormattedPercentageChange()
     {
-        var formattedPercentageChange = PercentageChange.ToString("P2");
+        if (!PercentageChange.HasValue)
+        {
+            return "Unavailable";
+        }
+
+        var formattedPercentageChange = PercentageChange.Value.ToString("P2");
 
         return PercentageChange switch
         {
@@ -78,14 +87,19 @@ public partial class FinancialCardSummary : ComponentBase
         };
     }
 
-    private string GetFormattedAbsoluteChange(decimal absoluteChange)
+    private string GetFormattedAbsoluteChange()
     {
-        var formattedAbsoluteChange = $"+{Math.Abs(absoluteChange):C0}";
+        if (!AbsoluteChange.HasValue)
+        {
+            return "Unavailable";
+        }
 
-        return PercentageChange switch
+        var formattedAbsoluteChange = $"+{Math.Abs(AbsoluteChange.Value):C0}";
+
+        return AbsoluteChange switch
         {
             0 => formattedAbsoluteChange,
-            _ => IsPositiveOutcome() ? formattedAbsoluteChange : $"-{Math.Abs(absoluteChange):C0}"
+            _ => IsPositiveOutcome() ? formattedAbsoluteChange : $"-{Math.Abs(AbsoluteChange.Value):C0}"
         };
     }
 }

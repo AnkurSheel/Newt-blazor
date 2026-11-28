@@ -2,7 +2,7 @@ namespace NetWorthTracker.Business.Features.FinancialSummary.Api;
 
 public interface IFinancialSummaryService
 {
-    Task<MonthlySummaryDTO> GetMonthlySummary(DateOnly selectedDate);
+    Task<MonthlySummaryDTO?> GetMonthlySummary(DateOnly selectedDate);
 
     Task<MonthlyNetworthChangeDTO> GetMonthlyNetworthChangeAsync(DateOnly selectedDate);
 

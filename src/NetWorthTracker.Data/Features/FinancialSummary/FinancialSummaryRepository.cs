@@ -15,7 +15,7 @@ public class FinancialSummaryRepository : IFinancialSummaryRepository
         _dbContextFactory = dbContextFactory;
     }
 
-    public async Task<MonthlySummaryDTO> GetMonthlySummaryAsync(DateOnly selectedDate)
+    public async Task<MonthlySummaryDTO?> GetMonthlySummaryAsync(DateOnly selectedDate)
     {
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync();
 
@@ -34,8 +34,7 @@ public class FinancialSummaryRepository : IFinancialSummaryRepository
                        g.Key,
                        g.Sum(x => x.AccountType == AccountType.ASSET ? x.Amount : 0m),
                        g.Sum(x => x.AccountType == AccountType.LIABILITY ? x.Amount : 0m)))
-                   .FirstOrDefaultAsync()
-               ?? MonthlySummaryDTO.Default;
+                   .FirstOrDefaultAsync();
     }
 
     public async Task<IReadOnlyList<MonthlySummaryDTO>> GetMonthlySummariesAsync(DateOnly selectedDate)

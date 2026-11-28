@@ -40,6 +40,27 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
+    public async Task Monthly_changes_are_unavailable_when_the_previous_month_has_no_summary()
+    {
+        var selectedDate = new DateOnly(2026, 4, 1);
+        var previousDate = selectedDate.AddMonths(-1);
+        _financialSummaryRepository.Setup(value => value.GetMonthlySummaryAsync(selectedDate))
+            .ReturnsAsync(new MonthlySummaryDTO(selectedDate, 1200m, 300m));
+        _financialSummaryRepository.Setup(value => value.GetMonthlySummaryAsync(previousDate))
+            .ReturnsAsync((MonthlySummaryDTO)null!);
+
+        var result = await _financialSummaryService.GetMonthlyNetworthChangeAsync(selectedDate);
+
+        Assert.Multiple(
+            () => Assert.Null(result.AbsoluteAssetChange),
+            () => Assert.Null(result.AssetPercentChange),
+            () => Assert.Null(result.AbsoluteLiabilityChange),
+            () => Assert.Null(result.LiabilityPercentChange),
+            () => Assert.Null(result.AbsoluteNetWorthChange),
+            () => Assert.Null(result.NetWorthPercentChange));
+    }
+
+    [Fact]
     public async Task Changes_are_zero_when_previous_net_worth_is_zero()
     {
         var previousDate = new DateOnly(2026, 2, 1);

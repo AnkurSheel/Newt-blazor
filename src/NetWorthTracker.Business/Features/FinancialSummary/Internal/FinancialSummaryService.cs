@@ -12,7 +12,7 @@ internal sealed class FinancialSummaryService : IFinancialSummaryService
         _financialSummaryRepository = financialSummaryRepository;
     }
 
-    public async Task<MonthlySummaryDTO> GetMonthlySummary(DateOnly selectedDate)
+    public async Task<MonthlySummaryDTO?> GetMonthlySummary(DateOnly selectedDate)
     {
         return await _financialSummaryRepository.GetMonthlySummaryAsync(selectedDate);
     }
@@ -20,15 +20,20 @@ internal sealed class FinancialSummaryService : IFinancialSummaryService
     public async Task<MonthlyNetworthChangeDTO> GetMonthlyNetworthChangeAsync(DateOnly selectedDate)
     {
         var previousMonthDate = selectedDate.AddMonths(-1);
-        Task<MonthlySummaryDTO> currentMonthlySummaryAsyncTask =
+        Task<MonthlySummaryDTO?> currentMonthlySummaryAsyncTask =
             _financialSummaryRepository.GetMonthlySummaryAsync(selectedDate);
-        Task<MonthlySummaryDTO> previousMonthlySummaryAsyncTask =
+        Task<MonthlySummaryDTO?> previousMonthlySummaryAsyncTask =
             _financialSummaryRepository.GetMonthlySummaryAsync(previousMonthDate);
 
         await Task.WhenAll(currentMonthlySummaryAsyncTask, previousMonthlySummaryAsyncTask);
 
         var currentMonthlySummary = currentMonthlySummaryAsyncTask.Result;
         var previousMonthlySummary = previousMonthlySummaryAsyncTask.Result;
+
+        if (currentMonthlySummary is null || previousMonthlySummary is null)
+        {
+            return new MonthlyNetworthChangeDTO(selectedDate, null, null, null, null, null, null);
+        }
 
         return new MonthlyNetworthChangeDTO(
             currentMonthlySummary.SelectedDate,

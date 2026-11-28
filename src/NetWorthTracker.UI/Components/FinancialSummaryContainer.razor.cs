@@ -8,7 +8,7 @@ public partial class FinancialSummaryContainer : ComponentBase
 {
     private DateOnly _lastFetchedDate;
     private MonthlyNetworthChangeDTO _monthlyNetworthChange = MonthlyNetworthChangeDTO.Default;
-    private MonthlySummaryDTO _monthlySummary = MonthlySummaryDTO.Default;
+    private MonthlySummaryDTO? _monthlySummary;
 
     [CascadingParameter]
     public DateOnly SelectedDate { get; set; }
@@ -18,6 +18,7 @@ public partial class FinancialSummaryContainer : ComponentBase
         if (SelectedDate != _lastFetchedDate)
         {
             _lastFetchedDate = SelectedDate;
+
             await LoadSummaryAsync();
             await LoadMonthlyNetworthChangeAsync();
         }
