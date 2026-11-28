@@ -1,4 +1,5 @@
 ﻿@using Syncfusion.Blazor.Charts
+@using LabelPosition = Syncfusion.Blazor.Charts.LabelPosition
 @using ValueType = Syncfusion.Blazor.Charts.ValueType
 
 <div class="bg-background-page/90 border border-outline rounded-xl p-4 flex flex-col justify-between shadow-md">
@@ -6,6 +7,7 @@
 
     <div class="h-48">
         <SfChart Background="transparent">
+            <ChartEvents OnDataLabelRender="OnDataLabelRender"/>
             <ChartPrimaryXAxis ValueType="ValueType.DateTime"
                                LabelFormat="@LabelFormat"
                                IntervalType="IntervalType"
@@ -20,12 +22,21 @@
                 <ChartAxisLineStyle Width="0"/>
             </ChartPrimaryYAxis>
             <ChartSeriesCollection>
-                <ChartSeries DataSource="@Data" XName="Period" YName="Value" PointColorMapping="Color"
-                             Type="ChartSeriesType.Column">
+                <ChartSeries DataSource="@DisplayData" XName="Period" YName="DisplayedValue" PointColorMapping="Color"
+                             TooltipMappingName="@(CapValues ? "Tooltip" : string.Empty)" Type="ChartSeriesType.Column">
                     <ChartCornerRadius TopLeft="3" TopRight="3"/>
+                    @if (CapValues)
+                    {
+                        <ChartMarker>
+                            <ChartDataLabel Visible="true" Name="OutlierLabel" Position="LabelPosition.Top">
+                                <ChartDataLabelFont Color="var(--color-foreground)"/>
+                            </ChartDataLabel>
+                        </ChartMarker>
+                    }
                 </ChartSeries>
             </ChartSeriesCollection>
-            <ChartTooltipSettings Enable="true" Shared="false"/>
+            <ChartTooltipSettings Enable="true" Shared="false"
+                                  Format="@(CapValues ? "${point.tooltip}" : string.Empty)"/>
         </SfChart>
     </div>
 </div>

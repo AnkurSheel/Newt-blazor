@@ -18,6 +18,28 @@ public static class BunitExtensions
         string? name = null
     ) where TComponent : IComponent
     {
+        var matches = cut.GetAllByRole(role, name);
+
+        return matches.Count switch
+        {
+            0 => throw new ElementNotFoundException(
+                $"Unable to find an accessible element with the role \"{role}\""
+                + (name is not null ? $" and name \"{name}\"" : "")
+                + "."),
+            > 1 => throw new InvalidOperationException(
+                $"Found multiple elements with the role \"{role}\""
+                + (name is not null ? $" and name \"{name}\"" : "")
+                + "."),
+            _ => matches[0]
+        };
+    }
+
+    public static IReadOnlyList<IElement> GetAllByRole<TComponent>(
+        this IRenderedComponent<TComponent> cut,
+        string role,
+        string? name = null
+    ) where TComponent : IComponent
+    {
         var selector = role.ToLowerInvariant() switch
         {
             "button" => "[role='button'], button, input[type='button'], input[type='submit'], input[type='reset']",
@@ -32,22 +54,9 @@ public static class BunitExtensions
             _ => $"[role='{role}']"
         };
 
-        List<IElement> matches = cut.FindAll(selector)
+        return cut.FindAll(selector)
             .Where(el => name is null || MatchesAccessibleName(cut, el, name))
             .ToList();
-
-        return matches.Count switch
-        {
-            0 => throw new ElementNotFoundException(
-                $"Unable to find an accessible element with the role \"{role}\""
-                + (name is not null ? $" and name \"{name}\"" : "")
-                + "."),
-            > 1 => throw new InvalidOperationException(
-                $"Found multiple elements with the role \"{role}\""
-                + (name is not null ? $" and name \"{name}\"" : "")
-                + "."),
-            _ => matches[0]
-        };
     }
 
     /// <summary>
@@ -112,11 +121,7 @@ public static class BunitExtensions
         string selector = "*"
     ) where TComponent : IComponent
     {
-        List<IElement> matches = cut.FindAll(selector)
-            .Where(el => el.ChildElementCount == 0
-                         && el.TextContent.Trim()
-                             .Contains(text, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        var matches = cut.GetAllByText(text, selector);
 
         return matches.Count switch
         {
@@ -124,6 +129,19 @@ public static class BunitExtensions
             > 1 => throw new InvalidOperationException($"Found multiple elements with the text: {text}"),
             _ => matches[0]
         };
+    }
+
+    public static IReadOnlyList<IElement> GetAllByText<TComponent>(
+        this IRenderedComponent<TComponent> cut,
+        string text,
+        string selector = "*"
+    ) where TComponent : IComponent
+    {
+        return cut.FindAll(selector)
+            .Where(el => el.ChildElementCount == 0
+                         && el.TextContent.Trim()
+                             .Contains(text, StringComparison.OrdinalIgnoreCase))
+            .ToList();
     }
 
     /// <summary>
