@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Dashboard summaries now show when monthly data is missing instead of treating it as a zero balance.
+- Net-worth change cards and trend charts now correctly show changes when net worth crosses zero.
+- Percentage-change trend charts now cap bars at ±100% for readability and mark zero or unavailable changes.
+
 ## [0.3.0.0] - 2026-11-28
 
 ### Changed
