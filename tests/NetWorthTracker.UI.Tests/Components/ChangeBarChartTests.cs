@@ -54,6 +54,43 @@ public sealed class ChangeBarChartTests : BunitContext
             () => Assert.Empty(cut.GetAllByText("▼")));
     }
 
+    [Fact]
+    public void Missing_percentage_has_an_unavailable_marker_at_its_period()
+    {
+        var unavailablePeriod = new DateOnly(2026, 1, 1);
+        var negativePeriod = new DateOnly(2026, 2, 1);
+        var data = new[]
+        {
+            new ChartData(unavailablePeriod, null),
+            new ChartData(negativePeriod, -0.5d)
+        };
+
+        var cut = Render<ChangeBarChart>(parameters => parameters
+            .Add(component => component.CapValues, true)
+            .Add(component => component.Data, data));
+
+        var marker = cut.Find("[aria-label='Percentage change unavailable for Jan 2026']");
+        Assert.Multiple(
+            () => Assert.Equal("—", marker.TextContent),
+            () => Assert.Equal("Percentage change unavailable for Jan 2026", marker.GetAttribute("title")),
+            () => Assert.Single(cut.GetAllByText("— indicates an unavailable percentage change.")));
+    }
+
+    [Fact]
+    public void Zero_percentage_has_an_explicit_zero_marker()
+    {
+        var period = new DateOnly(2026, 1, 1);
+        var data = new[] { new ChartData(period, 0d) };
+
+        var cut = Render<ChangeBarChart>(parameters => parameters
+            .Add(component => component.CapValues, true)
+            .Add(component => component.Data, data));
+
+        Assert.Equal(
+            "0%",
+            cut.Find("[aria-label='Percentage change is zero for Jan 2026']").TextContent);
+    }
+
     [Theory]
     [InlineData(0.437123d, "43.71%")]
     [InlineData(1.50321d, "150.32%")]

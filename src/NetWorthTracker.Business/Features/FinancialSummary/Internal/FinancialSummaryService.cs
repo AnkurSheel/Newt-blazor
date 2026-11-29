@@ -57,16 +57,21 @@ internal sealed class FinancialSummaryService : IFinancialSummaryService
 
         var trends = new List<TrendDTO>();
         var monthlySummary = monthlySummaries[0];
-        trends.Add(new TrendDTO(monthlySummary.SelectedDate, monthlySummary.NetWorth, 0, 0));
+        trends.Add(new TrendDTO(monthlySummary.SelectedDate, monthlySummary.NetWorth, null, null));
         for (var i = 1; i < monthlySummaries.Count; i++)
         {
             monthlySummary = monthlySummaries[i];
             var previousMonthlySummary = monthlySummaries[i - 1];
+            var hasPreviousMonth = monthlySummary.SelectedDate == previousMonthlySummary.SelectedDate.AddMonths(1);
             var trend = new TrendDTO(
                 monthlySummary.SelectedDate,
                 monthlySummary.NetWorth,
-                CalculateAbsoluteChange(monthlySummary.NetWorth, previousMonthlySummary.NetWorth),
-                CalculatePercentageChange(monthlySummary.NetWorth, previousMonthlySummary.NetWorth));
+                hasPreviousMonth
+                    ? CalculateAbsoluteChange(monthlySummary.NetWorth, previousMonthlySummary.NetWorth)
+                    : null,
+                hasPreviousMonth
+                    ? CalculatePercentageChange(monthlySummary.NetWorth, previousMonthlySummary.NetWorth)
+                    : null);
             trends.Add(trend);
         }
 
@@ -85,16 +90,21 @@ internal sealed class FinancialSummaryService : IFinancialSummaryService
 
         var trends = new List<TrendDTO>();
         var yearlySummary = yearlySummaries[0];
-        trends.Add(new TrendDTO(yearlySummary.SelectedDate, yearlySummary.NetWorth, 0, 0));
+        trends.Add(new TrendDTO(yearlySummary.SelectedDate, yearlySummary.NetWorth, null, null));
         for (var i = 1; i < yearlySummaries.Count; i++)
         {
             yearlySummary = yearlySummaries[i];
             var previousYearlySummary = yearlySummaries[i - 1];
+            var hasPreviousYear = yearlySummary.SelectedDate.Year == previousYearlySummary.SelectedDate.Year + 1;
             var trend = new TrendDTO(
                 yearlySummary.SelectedDate,
                 yearlySummary.NetWorth,
-                CalculateAbsoluteChange(yearlySummary.NetWorth, previousYearlySummary.NetWorth),
-                CalculatePercentageChange(yearlySummary.NetWorth, previousYearlySummary.NetWorth));
+                hasPreviousYear
+                    ? CalculateAbsoluteChange(yearlySummary.NetWorth, previousYearlySummary.NetWorth)
+                    : null,
+                hasPreviousYear
+                    ? CalculatePercentageChange(yearlySummary.NetWorth, previousYearlySummary.NetWorth)
+                    : null);
             trends.Add(trend);
         }
 
@@ -103,19 +113,14 @@ internal sealed class FinancialSummaryService : IFinancialSummaryService
 
     private decimal CalculateAbsoluteChange(decimal currentValue, decimal previous)
     {
-        if (previous == 0m)
-        {
-            return 0;
-        }
-
         return currentValue - previous;
     }
 
-    private float CalculatePercentageChange(decimal currentValue, decimal previous)
+    private float? CalculatePercentageChange(decimal currentValue, decimal previous)
     {
-        if (previous == 0m)
+        if (previous <= 0m || currentValue < 0m)
         {
-            return 0;
+            return null;
         }
 
         var actualChange = currentValue - previous;

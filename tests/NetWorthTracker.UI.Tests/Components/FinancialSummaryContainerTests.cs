@@ -7,6 +7,7 @@ using Moq;
 
 using NetWorthTracker.Business.Features.FinancialSummary.Api;
 using NetWorthTracker.UI.Components;
+using NetWorthTracker.UI.Tests.TestHelpers;
 
 namespace NetWorthTracker.UI.Tests.Components;
 
@@ -55,7 +56,7 @@ public sealed class FinancialSummaryContainerTests : BunitContext
             Assert.Multiple(
                 () => Assert.DoesNotContain("No data", cut.Markup),
                 () => Assert.Contains(0m.ToString("C0"), cut.Markup),
-                () => Assert.Equal(6, cut.FindAll("span").Count(span => span.TextContent == "Unavailable")));
+                () => Assert.Equal(6, cut.GetAllByText("Unavailable").Count));
         });
     }
 

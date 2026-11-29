@@ -20,17 +20,15 @@ public partial class FinancialCardSummary : ComponentBase
 
     private string GetChangeCssClass()
     {
-        if (!PercentageChange.HasValue || PercentageChange == 0)
+        var impactOnNetWorth = GetDollarImpact();
+        if (!impactOnNetWorth.HasValue || impactOnNetWorth == 0)
         {
             return "text-foreground-muted bg-background-page border-outline";
         }
 
-        return PercentageChange switch
-        {
-            _ => IsPositiveOutcome()
-                ? "bg-financial-positive-emphasis/10 text-financial-positive border-financial-positive-emphasis/20"
-                : "bg-trend-negative-emphasis/10 text-trend-negative border-trend-negative-emphasis/20"
-        };
+        return impactOnNetWorth > 0
+            ? "bg-financial-positive-emphasis/10 text-financial-positive border-financial-positive-emphasis/20"
+            : "bg-trend-negative-emphasis/10 text-trend-negative border-trend-negative-emphasis/20";
     }
 
     private string GetCardCssClass()
@@ -57,7 +55,6 @@ public partial class FinancialCardSummary : ComponentBase
         }
 
         var formattedPercentageChange = PercentageChange.Value.ToString("P2");
-
         return PercentageChange switch
         {
             > 0 => $"↑ {formattedPercentageChange}",
@@ -66,14 +63,11 @@ public partial class FinancialCardSummary : ComponentBase
         };
     }
 
-    private bool IsPositiveOutcome()
+    private decimal? GetDollarImpact()
     {
-        return PercentageChange switch
-        {
-            > 0 => SummaryType == SummaryType.ASSET || SummaryType == SummaryType.NETWORTH,
-            < 0 => SummaryType == SummaryType.LIABILITY,
-            _ => false
-        };
+        return AbsoluteChange.HasValue
+            ? SummaryType == SummaryType.LIABILITY ? -AbsoluteChange.Value : AbsoluteChange.Value
+            : null;
     }
 
     private string GetTitle()
@@ -89,17 +83,29 @@ public partial class FinancialCardSummary : ComponentBase
 
     private string GetFormattedAbsoluteChange()
     {
-        if (!AbsoluteChange.HasValue)
+        var impactOnNetWorth = GetDollarImpact();
+        if (!impactOnNetWorth.HasValue)
         {
             return "Unavailable";
         }
 
-        var formattedAbsoluteChange = $"+{Math.Abs(AbsoluteChange.Value):C0}";
+        var formattedAbsoluteChange = Math.Abs(impactOnNetWorth.Value).ToString("C0");
+        return impactOnNetWorth >= 0 ? $"+{formattedAbsoluteChange}" : $"-{formattedAbsoluteChange}";
+    }
 
-        return AbsoluteChange switch
-        {
-            0 => formattedAbsoluteChange,
-            _ => IsPositiveOutcome() ? formattedAbsoluteChange : $"-{Math.Abs(AbsoluteChange.Value):C0}"
-        };
+    private string GetPercentageChangeLabel()
+    {
+        var label = SummaryType == SummaryType.LIABILITY
+            ? "Liability balance percentage change"
+            : $"{GetTitle()} percentage change";
+        return $"{label}: {GetFormattedPercentageChange()}";
+    }
+
+    private string GetAbsoluteChangeLabel()
+    {
+        var label = SummaryType == SummaryType.LIABILITY
+            ? "Liability impact on net worth"
+            : $"{GetTitle()} change";
+        return $"{label}: {GetFormattedAbsoluteChange()}";
     }
 }

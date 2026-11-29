@@ -21,22 +21,24 @@
                 <ChartAxisMajorGridLines Width="0.5" Color="var(--color-chart-grid)"/>
                 <ChartAxisLineStyle Width="0"/>
             </ChartPrimaryYAxis>
+            <ChartAnnotations>
+                @PercentageStatusAnnotations
+            </ChartAnnotations>
             <ChartSeriesCollection>
                 <ChartSeries DataSource="@DisplayData" XName="Period" YName="DisplayedValue" PointColorMapping="Color"
                              TooltipMappingName="@(CapValues ? "Tooltip" : string.Empty)" Type="ChartSeriesType.Column">
                     <ChartCornerRadius TopLeft="3" TopRight="3"/>
-                    @if (CapValues)
-                    {
-                        <ChartMarker>
-                            <ChartDataLabel Visible="true" Name="OutlierLabel" Position="LabelPosition.Top">
-                                <ChartDataLabelFont Color="var(--color-foreground)"/>
-                            </ChartDataLabel>
-                        </ChartMarker>
-                    }
+                    <ChartEmptyPointSettings Mode="EmptyPointMode.Gap"/>
+                    <ChartMarker>
+                        <ChartDataLabel Visible="@CapValues" Name="OutlierLabel" Position="LabelPosition.Top">
+                            <ChartDataLabelFont Color="var(--color-foreground)"/>
+                        </ChartDataLabel>
+                    </ChartMarker>
                 </ChartSeries>
             </ChartSeriesCollection>
             <ChartTooltipSettings Enable="true" Shared="false"
                                   Format="@(CapValues ? "${point.tooltip}" : string.Empty)"/>
         </SfChart>
     </div>
+    @PercentageStatusExplanation
 </div>

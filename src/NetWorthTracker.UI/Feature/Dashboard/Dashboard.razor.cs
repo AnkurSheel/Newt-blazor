@@ -21,7 +21,7 @@ public partial class Dashboard
             new DateOnly(DateTime.Now.Year, DateTime.Now.Month, 1));
 
         await Task.WhenAll(monthlyTrendsAsyncTask, yearlyTrendsAsyncTask);
-        _monthlyTrendData = TrendChartDataMapper.Map(monthlyTrendsAsyncTask.Result);
-        _yearlyTrendData = TrendChartDataMapper.Map(yearlyTrendsAsyncTask.Result);
+        _monthlyTrendData = TrendChartDataMapper.Map(monthlyTrendsAsyncTask.Result, false);
+        _yearlyTrendData = TrendChartDataMapper.Map(yearlyTrendsAsyncTask.Result, true);
     }
 }
