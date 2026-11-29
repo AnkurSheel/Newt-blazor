@@ -16,19 +16,19 @@ public partial class FinancialCardSummary : ComponentBase
     public decimal? AbsoluteChange { get; set; }
 
     [Parameter]
+    public ChangeDirection Direction { get; set; }
+
+    [Parameter]
     public SummaryType SummaryType { get; set; }
 
     private PillVariant GetChangeVariant()
     {
-        var impactOnNetWorth = GetDollarImpact();
-        if (!impactOnNetWorth.HasValue || impactOnNetWorth == 0)
+        return Direction switch
         {
-            return PillVariant.Neutral;
-        }
-
-        return impactOnNetWorth > 0
-            ? PillVariant.Positive
-            : PillVariant.Negative;
+            ChangeDirection.Positive => PillVariant.Positive,
+            ChangeDirection.Negative => PillVariant.Negative,
+            _ => PillVariant.Neutral
+        };
     }
 
     private string GetCardCssClass()
@@ -63,13 +63,6 @@ public partial class FinancialCardSummary : ComponentBase
         };
     }
 
-    private decimal? GetDollarImpact()
-    {
-        return AbsoluteChange.HasValue
-            ? SummaryType == SummaryType.LIABILITY ? -AbsoluteChange.Value : AbsoluteChange.Value
-            : null;
-    }
-
     private string GetTitle()
     {
         return SummaryType switch
@@ -83,14 +76,13 @@ public partial class FinancialCardSummary : ComponentBase
 
     private string GetFormattedAbsoluteChange()
     {
-        var impactOnNetWorth = GetDollarImpact();
-        if (!impactOnNetWorth.HasValue)
+        if (!AbsoluteChange.HasValue || Direction == ChangeDirection.Unavailable)
         {
             return "Unavailable";
         }
 
-        var formattedAbsoluteChange = Math.Abs(impactOnNetWorth.Value).ToString("C0");
-        return impactOnNetWorth >= 0 ? $"+{formattedAbsoluteChange}" : $"-{formattedAbsoluteChange}";
+        var formattedAbsoluteChange = Math.Abs(AbsoluteChange.Value).ToString("C0");
+        return Direction == ChangeDirection.Negative ? $"-{formattedAbsoluteChange}" : $"+{formattedAbsoluteChange}";
     }
 
     private string GetPercentageChangeLabel()

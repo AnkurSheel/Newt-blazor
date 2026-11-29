@@ -32,7 +32,14 @@ internal sealed class FinancialSummaryService : IFinancialSummaryService
 
         if (currentMonthlySummary is null || previousMonthlySummary is null)
         {
-            return new MonthlyNetworthChangeDTO(selectedDate, null, null, null, null, null, null);
+            return new MonthlyNetworthChangeDTO(
+                selectedDate,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
         }
 
         return new MonthlyNetworthChangeDTO(
@@ -43,6 +50,25 @@ internal sealed class FinancialSummaryService : IFinancialSummaryService
             CalculatePercentageChange(currentMonthlySummary.TotalLiabilities, previousMonthlySummary.TotalLiabilities),
             CalculateAbsoluteChange(currentMonthlySummary.NetWorth, previousMonthlySummary.NetWorth),
             CalculatePercentageChange(currentMonthlySummary.NetWorth, previousMonthlySummary.NetWorth));
+    }
+
+    public ChangeDirection GetChangeDirection(SummaryType summaryType, MonthlyNetworthChangeDTO changes)
+    {
+        decimal? change = summaryType switch
+        {
+            SummaryType.ASSET => changes.AbsoluteAssetChange,
+            SummaryType.LIABILITY => changes.AbsoluteLiabilityChange,
+            SummaryType.NETWORTH => changes.AbsoluteNetWorthChange,
+            _ => throw new ArgumentOutOfRangeException(nameof(summaryType), summaryType, null)
+        };
+
+        return change switch
+        {
+            null => ChangeDirection.Unavailable,
+            0 => ChangeDirection.Zero,
+            > 0 => summaryType == SummaryType.ASSET ? ChangeDirection.Positive : ChangeDirection.Negative,
+            < 0 => summaryType == SummaryType.ASSET ? ChangeDirection.Negative : ChangeDirection.Positive,
+        };
     }
 
     public async Task<IReadOnlyList<TrendDTO>> GetMonthlyTrendsAsync(DateOnly selectedDate)
