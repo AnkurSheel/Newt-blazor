@@ -7,12 +7,12 @@
         </span>
 
         <div class="flex items-center gap-5 text-xs font-semibold ">
-            <Pill CssClasses="@GetChangeCssClass()">
+            <Pill Variant="@GetChangeVariant()">
                 <span title="@GetPercentageChangeLabel()" aria-label="@GetPercentageChangeLabel()">
                     @GetFormattedPercentageChange()
                 </span>
             </Pill>
-            <Pill CssClasses="@GetChangeCssClass()">
+            <Pill Variant="@GetChangeVariant()">
                 <span title="@GetAbsoluteChangeLabel()" aria-label="@GetAbsoluteChangeLabel()">
                     @GetFormattedAbsoluteChange()
                 </span>

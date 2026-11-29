@@ -18,17 +18,17 @@ public partial class FinancialCardSummary : ComponentBase
     [Parameter]
     public SummaryType SummaryType { get; set; }
 
-    private string GetChangeCssClass()
+    private PillVariant GetChangeVariant()
     {
         var impactOnNetWorth = GetDollarImpact();
         if (!impactOnNetWorth.HasValue || impactOnNetWorth == 0)
         {
-            return "text-foreground-muted bg-background-page border-outline";
+            return PillVariant.Neutral;
         }
 
         return impactOnNetWorth > 0
-            ? "bg-financial-positive-emphasis/10 text-financial-positive border-financial-positive-emphasis/20"
-            : "bg-trend-negative-emphasis/10 text-trend-negative border-trend-negative-emphasis/20";
+            ? PillVariant.Positive
+            : PillVariant.Negative;
     }
 
     private string GetCardCssClass()
