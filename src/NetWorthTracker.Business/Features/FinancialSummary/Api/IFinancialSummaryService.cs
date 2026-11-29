@@ -6,6 +6,8 @@ public interface IFinancialSummaryService
 
     Task<MonthlyNetworthChangeDTO> GetMonthlyNetworthChangeAsync(DateOnly selectedDate);
 
+    ChangeDirection GetChangeDirection(SummaryType summaryType, MonthlyNetworthChangeDTO changes);
+
     Task<IReadOnlyList<TrendDTO>> GetMonthlyTrendsAsync(DateOnly selectedDate);
 
     Task<IReadOnlyList<TrendDTO>> GetYearlyTrendsAsync(DateOnly selectedDate);

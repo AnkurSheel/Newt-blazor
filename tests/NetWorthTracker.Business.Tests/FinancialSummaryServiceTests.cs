@@ -60,6 +60,29 @@ public sealed class FinancialSummaryServiceTests
             () => Assert.Null(result.NetWorthPercentChange));
     }
 
+    [Theory]
+    [InlineData(SummaryType.ASSET, 50, -50, -50, ChangeDirection.Positive)]
+    [InlineData(SummaryType.LIABILITY, -50, 50, -50, ChangeDirection.Negative)]
+    [InlineData(SummaryType.NETWORTH, -50, -50, 50, ChangeDirection.Negative)]
+    [InlineData(SummaryType.ASSET, 0, 50, 50, ChangeDirection.Zero)]
+    [InlineData(SummaryType.LIABILITY, 50, null, 50, ChangeDirection.Unavailable)]
+    public void Change_direction_reflects_the_effect_of_the_balance_change(
+        SummaryType type, int? assetChange, int? liabilityChange, int? netWorthChange, ChangeDirection expected)
+    {
+        var changes = new MonthlyNetworthChangeDTO(
+            new DateOnly(2026, 6, 1),
+            assetChange,
+            null,
+            liabilityChange,
+            null,
+            netWorthChange,
+            null);
+
+        var result = _financialSummaryService.GetChangeDirection(type, changes);
+
+        Assert.Equal(expected, result);
+    }
+
     [Fact]
     public async Task First_monthly_trend_observation_has_no_comparison()
     {

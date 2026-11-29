@@ -13,19 +13,20 @@ namespace NetWorthTracker.UI.Tests.Components;
 
 public sealed class FinancialSummaryContainerTests : BunitContext
 {
+    private readonly DateOnly _selectedDate = new DateOnly(2026, 6, 1);
+
     [Fact]
     public async Task No_data_is_displayed_when_the_selected_month_has_no_summary()
     {
-        var selectedDate = new DateOnly(2026, 6, 1);
         var financialSummaryService = new Mock<IFinancialSummaryService>();
-        financialSummaryService.Setup(service => service.GetMonthlySummary(selectedDate))
+        financialSummaryService.Setup(service => service.GetMonthlySummary(_selectedDate))
             .ReturnsAsync((MonthlySummaryDTO)null!);
-        financialSummaryService.Setup(service => service.GetMonthlyNetworthChangeAsync(selectedDate))
+        financialSummaryService.Setup(service => service.GetMonthlyNetworthChangeAsync(_selectedDate))
             .ReturnsAsync(MonthlyNetworthChangeDTO.Default);
         Services.AddSingleton(financialSummaryService.Object);
 
         var cut = Render<CascadingValue<DateOnly>>(parameters => parameters
-            .Add(component => component.Value, selectedDate)
+            .Add(component => component.Value, _selectedDate)
             .AddChildContent<FinancialSummaryContainer>());
 
         await cut.WaitForAssertionAsync(() =>
@@ -39,16 +40,15 @@ public sealed class FinancialSummaryContainerTests : BunitContext
     [Fact]
     public async Task Recorded_zero_summary_is_displayed_when_prior_month_is_unavailable()
     {
-        var selectedDate = new DateOnly(2026, 6, 1);
         var financialSummaryService = new Mock<IFinancialSummaryService>();
-        financialSummaryService.Setup(service => service.GetMonthlySummary(selectedDate))
-            .ReturnsAsync(new MonthlySummaryDTO(selectedDate, 0m, 0m));
-        financialSummaryService.Setup(service => service.GetMonthlyNetworthChangeAsync(selectedDate))
+        financialSummaryService.Setup(service => service.GetMonthlySummary(_selectedDate))
+            .ReturnsAsync(new MonthlySummaryDTO(_selectedDate, 0m, 0m));
+        financialSummaryService.Setup(service => service.GetMonthlyNetworthChangeAsync(_selectedDate))
             .ReturnsAsync(MonthlyNetworthChangeDTO.Default);
         Services.AddSingleton(financialSummaryService.Object);
 
         var cut = Render<CascadingValue<DateOnly>>(parameters => parameters
-            .Add(component => component.Value, selectedDate)
+            .Add(component => component.Value, _selectedDate)
             .AddChildContent<FinancialSummaryContainer>());
 
         await cut.WaitForAssertionAsync(() =>
