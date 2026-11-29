@@ -1,0 +1,14 @@
+﻿@using NetWorthTracker.UI.Components
+@attribute [Stories("Components/Pill")]
+
+<Stories TComponent="Pill">
+    <Story Name="Default">
+        <Arguments>
+            <Arg For="_ => _.ChildContent" Value="@_childContent" />
+            <Arg For="_ => _.Variant" Value="@(PillVariant.Positive)" />
+        </Arguments>
+        <Template>
+            <Pill @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

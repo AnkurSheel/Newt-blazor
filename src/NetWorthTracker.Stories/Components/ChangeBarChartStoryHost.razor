@@ -1,0 +1,14 @@
+@using NetWorthTracker.UI.Components.Charts
+
+@if (_dataError is not null)
+{
+    <p role="alert">@_dataError</p>
+}
+
+<ChangeBarChart @key="_revision"
+                Title="@Title"
+                Format="@Format"
+                Data="@_chartData"
+                IntervalType="@IntervalType"
+                LabelFormat="@LabelFormat"
+                CapValues="@CapValues" />

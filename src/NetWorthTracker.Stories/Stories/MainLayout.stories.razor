@@ -1,0 +1,20 @@
+@using NetWorthTracker.UI.Common.Layout
+@using NetWorthTracker.UI.Feature.Dashboard
+@attribute [Stories("Application Shell/Main Layout")]
+
+<Stories TComponent="MainLayout">
+    <ArgType For="_ => _.Body">Dashboard.</ArgType>
+
+    <Story Name="Dashboard in application shell">
+        <Description>
+            The sidebar and Dashboard use sample data. Navigation links use the app's routes and leave the story preview.
+        </Description>
+        <Template>
+            <MainLayout>
+                <Body>
+                    <Dashboard />
+                </Body>
+            </MainLayout>
+        </Template>
+    </Story>
+</Stories>

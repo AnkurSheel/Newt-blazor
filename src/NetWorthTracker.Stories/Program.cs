@@ -1,11 +1,20 @@
 using BlazingStory.Components;
+using NetWorthTracker.Business.Features.Accounts.Api;
+using NetWorthTracker.Business.Features.FinancialSummary.Api;
+using NetWorthTracker.Business.Features.MonthlyBalances.Api;
 using NetWorthTracker.Stories.Components.Pages;
+using NetWorthTracker.Stories.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 NetWorthTracker.UI.ServiceRegistry.ConfigureServices(builder.Services);
+builder.Services.AddSingleton<TimeProvider, StoryTimeProvider>();
+builder.Services.AddScoped<AccountStoryService>();
+builder.Services.AddScoped<IAccountService>(services => services.GetRequiredService<AccountStoryService>());
+builder.Services.AddScoped<IFinancialSummaryService, FinancialSummaryStoryService>();
+builder.Services.AddScoped<IMonthlyBalanceService, MonthlyBalanceStoryService>();
 NetWorthTracker.UI.ServiceRegistry.RegisterSyncfusionLicense(builder.Configuration);
 
 var app = builder.Build();

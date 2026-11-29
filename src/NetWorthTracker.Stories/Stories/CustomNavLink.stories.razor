@@ -1,0 +1,47 @@
+@using Microsoft.AspNetCore.Components.Routing
+@using NetWorthTracker.UI.Components
+@inject NavigationManager NavigationManager
+@attribute [Stories("Components/Navigation Link")]
+
+<Stories TComponent="CustomNavLink">
+    <ArgType For="_ => _.Link">Configured by the story.</ArgType>
+    <ArgType For="_ => _.SvgContent">Dashboard icon.</ArgType>
+    <ArgType For="_ => _.Match">Configured by the story.</ArgType>
+    <Story Name="Expanded">
+        <Description>
+            The link targets the Active story inside the preview instead of navigating to the app.
+        </Description>
+        <Arguments>
+            <Arg For="_ => _.Link" Value="@ActiveStoryUrl" />
+            <Arg For="_ => _.Title" Value="@("Dashboard")" />
+            <Arg For="_ => _.SvgContent" Value="@_dashboardIcon" />
+        </Arguments>
+        <Template>
+            <CustomNavLink @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Collapsed">
+        <Arguments>
+            <Arg For="_ => _.Link" Value="@ActiveStoryUrl" />
+            <Arg For="_ => _.Title" Value="@("Dashboard")" />
+            <Arg For="_ => _.IsCollapsed" Value="true" />
+            <Arg For="_ => _.SvgContent" Value="@_dashboardIcon" />
+        </Arguments>
+        <Template>
+            <CustomNavLink @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Active">
+        <Arguments>
+            <Arg For="_ => _.Link" Value="@ActiveStoryUrl" />
+            <Arg For="_ => _.Title" Value="@("Dashboard")" />
+            <Arg For="_ => _.Match" Value="@(NavLinkMatch.All)" />
+            <Arg For="_ => _.SvgContent" Value="@_dashboardIcon" />
+        </Arguments>
+        <Template>
+            <CustomNavLink @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

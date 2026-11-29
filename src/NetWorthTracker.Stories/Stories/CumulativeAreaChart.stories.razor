@@ -1,0 +1,47 @@
+@using NetWorthTracker.Stories.Components
+@using Syncfusion.Blazor.Charts
+@attribute [Stories("Components/Charts/Cumulative Area Chart")]
+
+<Stories TComponent="CumulativeAreaChartStoryHost">
+    <Story Name="Monthly net worth">
+        <Arguments>
+            <Arg For="_ => _.Data" Value="@_monthlyNetWorth" />
+            <Arg For="_ => _.Title" Value="@("Net Worth")" />
+            <Arg For="_ => _.Format" Value="@("c")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Auto)" />
+            <Arg For="_ => _.LabelFormat" Value="@("MMM yyyy")" />
+            <Arg For="_ => _.ShowMarkers" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <CumulativeAreaChartStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Yearly net worth">
+        <Arguments>
+            <Arg For="_ => _.Data" Value="@_yearlyNetWorth" />
+            <Arg For="_ => _.Title" Value="@("Net Worth")" />
+            <Arg For="_ => _.Format" Value="@("c")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Years)" />
+            <Arg For="_ => _.LabelFormat" Value="@("yyyy")" />
+            <Arg For="_ => _.ShowMarkers" Value="@(true)" />
+        </Arguments>
+        <Template>
+            <CumulativeAreaChartStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="No data">
+        <Arguments>
+            <Arg For="_ => _.Data" Value="@(string.Empty)" />
+            <Arg For="_ => _.Title" Value="@("Net Worth")" />
+            <Arg For="_ => _.Format" Value="@("c")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Auto)" />
+            <Arg For="_ => _.LabelFormat" Value="@("MMM yyyy")" />
+            <Arg For="_ => _.ShowMarkers" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <CumulativeAreaChartStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

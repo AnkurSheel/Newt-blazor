@@ -1,0 +1,14 @@
+@using NetWorthTracker.UI.Feature.Dashboard
+@attribute [Stories("Features/Dashboard")]
+
+<Stories TComponent="Dashboard">
+    <Story Name="Dashboard">
+        <Template>
+            <CascadingValue Value="@_selectedDate">
+                <CascadingValue Name="SelectMonth" Value="@_selectMonth">
+                    <Dashboard />
+                </CascadingValue>
+            </CascadingValue>
+        </Template>
+    </Story>
+</Stories>

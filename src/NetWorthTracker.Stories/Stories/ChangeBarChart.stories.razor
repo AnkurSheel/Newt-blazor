@@ -1,0 +1,61 @@
+@using NetWorthTracker.Stories.Components
+@using Syncfusion.Blazor.Charts
+@attribute [Stories("Components/Charts/Change Bar Chart")]
+
+<Stories TComponent="ChangeBarChartStoryHost">
+    <Story Name="Monthly changes">
+        <Arguments>
+            <Arg For="_ => _.Data" Value="@_monthlyChanges" />
+            <Arg For="_ => _.Title" Value="@("Monthly Change")" />
+            <Arg For="_ => _.Format" Value="@("p")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Auto)" />
+            <Arg For="_ => _.LabelFormat" Value="@("MMM yyyy")" />
+            <Arg For="_ => _.CapValues" Value="@(true)" />
+        </Arguments>
+        <Template>
+            <ChangeBarChartStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Monthly changes uncapped">
+        <Arguments>
+            <Arg For="_ => _.Data" Value="@_monthlyChanges" />
+            <Arg For="_ => _.Title" Value="@("Monthly Change")" />
+            <Arg For="_ => _.Format" Value="@("p")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Auto)" />
+            <Arg For="_ => _.LabelFormat" Value="@("MMM yyyy")" />
+            <Arg For="_ => _.CapValues" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <ChangeBarChartStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Yearly changes">
+        <Arguments>
+            <Arg For="_ => _.Data" Value="@_yearlyChanges" />
+            <Arg For="_ => _.Title" Value="@("Yearly Change")" />
+            <Arg For="_ => _.Format" Value="@("p")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Years)" />
+            <Arg For="_ => _.LabelFormat" Value="@("yyyy")" />
+            <Arg For="_ => _.CapValues" Value="@(true)" />
+        </Arguments>
+        <Template>
+            <ChangeBarChartStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="No data">
+        <Arguments>
+            <Arg For="_ => _.Data" Value="@(string.Empty)" />
+            <Arg For="_ => _.Title" Value="@("Change")" />
+            <Arg For="_ => _.Format" Value="@("p")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Auto)" />
+            <Arg For="_ => _.LabelFormat" Value="@("MMM yyyy")" />
+            <Arg For="_ => _.CapValues" Value="@(true)" />
+        </Arguments>
+        <Template>
+            <ChangeBarChartStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

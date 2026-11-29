@@ -1,0 +1,24 @@
+@using NetWorthTracker.UI.Components
+@attribute [Stories("Components/Page Header")]
+
+<Stories TComponent="PageHeader">
+    <Story Name="Default">
+        <Template>
+            <PageHeader Title="Accounts" @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Long title">
+        <Template>
+            <PageHeader Title="Accounts with a long page title to review truncation" />
+        </Template>
+    </Story>
+
+    <Story Name="With child content">
+        <Template>
+            <PageHeader Title="Accounts">
+                <span>Toolbar content</span>
+            </PageHeader>
+        </Template>
+    </Story>
+</Stories>

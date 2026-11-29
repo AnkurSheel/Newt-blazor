@@ -1,0 +1,51 @@
+@using NetWorthTracker.UI.Feature.Dashboard
+@using Syncfusion.Blazor.Charts
+@attribute [Stories("Features/Dashboard/Trends")]
+
+<Stories TComponent="Trends">
+    <ArgType For="_ => _.CumulativeData">Configured by the story.</ArgType>
+    <ArgType For="_ => _.PercentChangeData">Configured by the story.</ArgType>
+    <ArgType For="_ => _.AbsoluteChangeData">Configured by the story.</ArgType>
+
+    <Story Name="Monthly trends">
+        <Arguments>
+            <Arg For="_ => _.Title" Value="@("Month-Over-Month (MoM) Net Worth Trends")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Auto)" />
+            <Arg For="_ => _.LabelFormat" Value="@("MMM yyyy")" />
+            <Arg For="_ => _.ShowMarkers" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <Trends CumulativeData="@_monthlyCumulative"
+                    PercentChangeData="@_monthlyPercentage"
+                    AbsoluteChangeData="@_monthlyAbsolute"
+                    @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Yearly trends">
+        <Arguments>
+            <Arg For="_ => _.Title" Value="@("Year-Over-Year (YoY) Net Worth Trends")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Years)" />
+            <Arg For="_ => _.LabelFormat" Value="@("yyyy")" />
+            <Arg For="_ => _.ShowMarkers" Value="@(true)" />
+        </Arguments>
+        <Template>
+            <Trends CumulativeData="@_yearlyCumulative"
+                    PercentChangeData="@_yearlyPercentage"
+                    AbsoluteChangeData="@_yearlyAbsolute"
+                    @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="No data">
+        <Arguments>
+            <Arg For="_ => _.Title" Value="@("Net Worth Trends")" />
+            <Arg For="_ => _.IntervalType" Value="@(IntervalType.Auto)" />
+            <Arg For="_ => _.LabelFormat" Value="@("MMM yyyy")" />
+            <Arg For="_ => _.ShowMarkers" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <Trends @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

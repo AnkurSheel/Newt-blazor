@@ -1,0 +1,24 @@
+@using NetWorthTracker.Stories.Components
+@attribute [Stories("Features/Monthly Check-in")]
+
+<Stories TComponent="MonthlyCheckInStoryHost">
+    <ArgType For="_ => _.Empty">Select the populated or empty story.</ArgType>
+
+    <Story Name="Recorded and missing balances">
+        <Arguments>
+            <Arg For="_ => _.Empty" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <MonthlyCheckInStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="No active accounts">
+        <Arguments>
+            <Arg For="_ => _.Empty" Value="@(true)" />
+        </Arguments>
+        <Template>
+            <MonthlyCheckInStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

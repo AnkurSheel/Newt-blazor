@@ -1,0 +1,12 @@
+@using NetWorthTracker.Business.Features.Accounts.Api
+@using NetWorthTracker.UI.Feature.Account
+
+<AccountName Account="@(new AccountResponseDTO
+                      {
+                          Id = 1,
+                          Name = Name,
+                          Type = AccountType.ASSET,
+                          OpenDate = new DateOnly(2026, 1, 1),
+                          ClosedDate = Closed ? SelectedDate : null
+                      })"
+             SelectedDate="@SelectedDate" />

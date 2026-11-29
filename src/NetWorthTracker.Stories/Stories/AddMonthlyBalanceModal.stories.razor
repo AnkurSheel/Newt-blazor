@@ -1,0 +1,27 @@
+@using NetWorthTracker.UI.Feature.MonthlyBalance
+@attribute [Stories("Features/Monthly Balance/Add Monthly Balance Modal")]
+
+<Stories TComponent="AddMonthlyBalanceModal">
+    <ArgType For="_ => _.IsVisible">The modal is open.</ArgType>
+    <ArgType For="_ => _.AccountId">Configured by the story.</ArgType>
+    <ArgType For="_ => _.AccountName">Configured by the story.</ArgType>
+    <ArgType For="_ => _.StartingBalance">Configured by the story.</ArgType>
+    <ArgType For="_ => _.IsVisibleChanged">Display-only preview.</ArgType>
+    <ArgType For="_ => _.OnTransactionSaved">Display-only preview.</ArgType>
+
+    <Story Name="New balance">
+        <Template>
+            <div inert style="min-height: 640px">
+                <AddMonthlyBalanceModal IsVisible="true" AccountId="1" AccountName="Everyday account" />
+            </div>
+        </Template>
+    </Story>
+
+    <Story Name="Existing balance">
+        <Template>
+            <div inert style="min-height: 640px">
+                <AddMonthlyBalanceModal IsVisible="true" AccountId="1" AccountName="Everyday account" StartingBalance="12500m" />
+            </div>
+        </Template>
+    </Story>
+</Stories>

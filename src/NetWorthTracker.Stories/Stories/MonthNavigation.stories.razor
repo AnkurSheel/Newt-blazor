@@ -1,0 +1,14 @@
+@using NetWorthTracker.UI.Components
+@attribute [Stories("Components/Month Navigation")]
+
+<Stories TComponent="MonthNavigation">
+    <Story Name="Interactive navigation">
+        <Template>
+            <CascadingValue Value="@_selectedDate">
+                <CascadingValue Name="SelectMonth" Value="@_selectMonth">
+                    <MonthNavigation />
+                </CascadingValue>
+            </CascadingValue>
+        </Template>
+    </Story>
+</Stories>
