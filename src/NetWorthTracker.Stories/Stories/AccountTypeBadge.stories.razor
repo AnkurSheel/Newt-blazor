@@ -1,0 +1,25 @@
+@using NetWorthTracker.Business.Features.Accounts.Api
+@using NetWorthTracker.UI.Feature.Account
+@attribute [Stories("Features/Accounts/Account Type Badge")]
+
+<Stories TComponent="AccountTypeBadge">
+    <ArgType For="_ => _.Type">Select the Asset or Liability story.</ArgType>
+
+    <Story Name="Asset">
+        <Arguments>
+            <Arg For="_ => _.Type" Value="@(AccountType.ASSET)" />
+        </Arguments>
+        <Template>
+            <AccountTypeBadge @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Liability">
+        <Arguments>
+            <Arg For="_ => _.Type" Value="@(AccountType.LIABILITY)" />
+        </Arguments>
+        <Template>
+            <AccountTypeBadge @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

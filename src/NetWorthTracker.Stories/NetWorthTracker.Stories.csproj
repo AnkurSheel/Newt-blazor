@@ -8,4 +8,8 @@
     <ProjectReference Include="..\NetWorthTracker.UI\NetWorthTracker.UI.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="Stories\FinancialSummaryContainer.stories.razor.cs" />
+  </ItemGroup>
+
 </Project>

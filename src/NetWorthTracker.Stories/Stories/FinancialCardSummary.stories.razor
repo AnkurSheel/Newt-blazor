@@ -1,0 +1,69 @@
+﻿@using NetWorthTracker.Business.Features.FinancialSummary.Api
+@using NetWorthTracker.Stories.Components
+@attribute [Stories("Components/Financial Card Summary")]
+
+<Stories TComponent="FinancialCardSummaryStoryHost">
+    <ArgType For="_ => _.SummaryType" Control="ControlType.Select" />
+
+    <Story Name="Assets increasing">
+        <Arguments>
+            <Arg For="_ => _.SummaryType" Value="@(SummaryType.ASSET)" />
+            <Arg For="_ => _.Amount" Value="@(125000m)" />
+            <Arg For="_ => _.PercentageChange" Value="@((float?)0.05f)" />
+            <Arg For="_ => _.AbsoluteChange" Value="@((decimal?)6000m)" />
+            <Arg For="_ => _.Direction" Value="@(ChangeDirection.Positive)" />
+        </Arguments>
+        <Template>
+            <FinancialCardSummaryStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Liabilities increasing">
+        <Arguments>
+            <Arg For="_ => _.SummaryType" Value="@(SummaryType.LIABILITY)" />
+            <Arg For="_ => _.Amount" Value="@(42000m)" />
+            <Arg For="_ => _.PercentageChange" Value="@((float?)0.05f)" />
+            <Arg For="_ => _.AbsoluteChange" Value="@((decimal?)2000m)" />
+            <Arg For="_ => _.Direction" Value="@(ChangeDirection.Negative)" />
+        </Arguments>
+        <Template>
+            <FinancialCardSummaryStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Negative net worth">
+        <Arguments>
+            <Arg For="_ => _.SummaryType" Value="@(SummaryType.NETWORTH)" />
+            <Arg For="_ => _.Amount" Value="@(-15000m)" />
+            <Arg For="_ => _.PercentageChange" Value="@((float?)-0.1f)" />
+            <Arg For="_ => _.AbsoluteChange" Value="@((decimal?)-2500m)" />
+            <Arg For="_ => _.Direction" Value="@(ChangeDirection.Negative)" />
+        </Arguments>
+        <Template>
+            <FinancialCardSummaryStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="No change">
+        <Arguments>
+            <Arg For="_ => _.SummaryType" Value="@(SummaryType.NETWORTH)" />
+            <Arg For="_ => _.Amount" Value="@(0m)" />
+            <Arg For="_ => _.PercentageChange" Value="@((float?)0f)" />
+            <Arg For="_ => _.AbsoluteChange" Value="@((decimal?)0m)" />
+            <Arg For="_ => _.Direction" Value="@(ChangeDirection.Zero)" />
+        </Arguments>
+        <Template>
+            <FinancialCardSummaryStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Change unavailable">
+        <Arguments>
+            <Arg For="_ => _.SummaryType" Value="@(SummaryType.ASSET)" />
+            <Arg For="_ => _.Amount" Value="@(5000m)" />
+        </Arguments>
+        <Template>
+            <FinancialCardSummaryStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

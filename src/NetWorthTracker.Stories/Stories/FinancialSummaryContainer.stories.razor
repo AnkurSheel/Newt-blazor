@@ -1,0 +1,12 @@
+﻿@using NetWorthTracker.UI.Components
+@attribute [Stories("Features/Financial Summary")]
+
+<Stories TComponent="FinancialSummaryContainer">
+    <Story Name="Monthly summary">
+        <Template>
+            <CascadingValue Value="@(new DateOnly(2026, 6, 1))">
+                <FinancialSummaryContainer />
+            </CascadingValue>
+        </Template>
+    </Story>
+</Stories>

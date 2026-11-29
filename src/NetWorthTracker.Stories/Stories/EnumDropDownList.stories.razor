@@ -1,0 +1,21 @@
+@using NetWorthTracker.Business.Features.Accounts.Api
+@using NetWorthTracker.UI.Components
+@attribute [Stories("Components/Enum Drop Down List")]
+
+<Stories TComponent="EnumDropDownList<AccountType>">
+    <ArgType For="_ => _.Value">Change using the dropdown.</ArgType>
+    <ArgType For="_ => _.Exclude">Fixed to exclude Donotuse.</ArgType>
+    <ArgType For="_ => _.AutoSelectFirst">Enabled.</ArgType>
+    <Story Name="Account type">
+        <Arguments>
+            <Arg For="_ => _.Label" Value="@("Account Type")" />
+            <Arg For="_ => _.Placeholder" Value="@("Select Account Type")" />
+        </Arguments>
+        <Template>
+            <EnumDropDownList @attributes="context.Args"
+                              TEnum="AccountType"
+                              Exclude="[AccountType.DONOTUSE]"
+                              @bind-Value="_selectedAccountType" />
+        </Template>
+    </Story>
+</Stories>

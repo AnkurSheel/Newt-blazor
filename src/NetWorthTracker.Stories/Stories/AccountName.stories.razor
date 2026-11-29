@@ -1,0 +1,36 @@
+@using NetWorthTracker.Stories.Components
+@attribute [Stories("Features/Accounts/Account Name")]
+
+<Stories TComponent="AccountNameStoryHost">
+    <Story Name="Open account">
+        <Arguments>
+            <Arg For="_ => _.Name" Value="@("Everyday account")" />
+            <Arg For="_ => _.Closed" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <AccountNameStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Closed account">
+        <Arguments>
+            <Arg For="_ => _.Name" Value="@("Former savings account")" />
+            <Arg For="_ => _.Closed" Value="@(true)" />
+        </Arguments>
+        <Template>
+            <AccountNameStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="Long account name">
+        <Arguments>
+            <Arg For="_ => _.Name" Value="@("Long-term savings account for a future home")" />
+            <Arg For="_ => _.Closed" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <div class="w-48 max-w-full">
+                <AccountNameStoryHost @attributes="context.Args" />
+            </div>
+        </Template>
+    </Story>
+</Stories>

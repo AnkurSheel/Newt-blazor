@@ -1,0 +1,24 @@
+@using NetWorthTracker.Stories.Components
+@attribute [Stories("Features/Accounts/Account List")]
+
+<Stories TComponent="AccountListStoryHost">
+    <ArgType For="_ => _.Empty">Select the populated or empty story.</ArgType>
+
+    <Story Name="Active accounts">
+        <Arguments>
+            <Arg For="_ => _.Empty" Value="@(false)" />
+        </Arguments>
+        <Template>
+            <AccountListStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+
+    <Story Name="No accounts">
+        <Arguments>
+            <Arg For="_ => _.Empty" Value="@(true)" />
+        </Arguments>
+        <Template>
+            <AccountListStoryHost @attributes="context.Args" />
+        </Template>
+    </Story>
+</Stories>

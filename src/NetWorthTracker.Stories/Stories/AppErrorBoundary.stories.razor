@@ -1,0 +1,15 @@
+@using NetWorthTracker.Stories.Components
+@using NetWorthTracker.UI.Common
+@attribute [Stories("Application Shell/Error Boundary")]
+
+<Stories TComponent="AppErrorBoundary">
+    <Story Name="Component error">
+        <Template>
+            <div inert>
+                <AppErrorBoundary>
+                    <StoryError />
+                </AppErrorBoundary>
+            </div>
+        </Template>
+    </Story>
+</Stories>
