@@ -29,6 +29,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetWorthTracker.Architectur
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetWorthTracker.TestHelpers", "tests\NetWorthTracker.TestHelpers\NetWorthTracker.TestHelpers.csproj", "{091BA92F-9BDE-44DF-A22C-55B9D3D08AB0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetWorthTracker.Stories", "src\NetWorthTracker.Stories\NetWorthTracker.Stories.csproj", "{1B85D55F-1002-4EE0-8C16-6DC8D754D134}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -171,6 +173,18 @@ Global
 		{091BA92F-9BDE-44DF-A22C-55B9D3D08AB0}.Release|x64.Build.0 = Release|Any CPU
 		{091BA92F-9BDE-44DF-A22C-55B9D3D08AB0}.Release|x86.ActiveCfg = Release|Any CPU
 		{091BA92F-9BDE-44DF-A22C-55B9D3D08AB0}.Release|x86.Build.0 = Release|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Debug|x64.Build.0 = Debug|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Debug|x86.Build.0 = Debug|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Release|x64.ActiveCfg = Release|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Release|x64.Build.0 = Release|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Release|x86.ActiveCfg = Release|Any CPU
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -187,5 +201,6 @@ Global
 		{3FFA2D17-8C19-447C-A7EF-B244A11C5C4F} = {A44969FC-8904-4FFD-83E5-59838F1566A1}
 		{0F411B16-2834-4758-A367-6A1A0BC5EA22} = {A44969FC-8904-4FFD-83E5-59838F1566A1}
 		{091BA92F-9BDE-44DF-A22C-55B9D3D08AB0} = {A44969FC-8904-4FFD-83E5-59838F1566A1}
+		{1B85D55F-1002-4EE0-8C16-6DC8D754D134} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

@@ -11,6 +11,7 @@ NetWorthTracker/
 ├── src/
 │   ├── NetWorthTracker.App/          # MAUI Blazor Hybrid Host Application (.NET 10 MAUI)
 │   ├── NetWorthTracker.UI/           # Blazor UI Components, Pages, and Styles (Tailwind CSS, Syncfusion)
+│   ├── NetWorthTracker.Stories/      # Local Blazing Story component catalog
 │   ├── NetWorthTracker.Business/     # Feature modules, public operations, models, and persistence ports
 │   ├── NetWorthTracker.Data/         # EF Core DbContext, SQLite repositories & migrations
 │   ├── NetWorthTracker.Common/       # Service registration & DI helper extensions
@@ -61,6 +62,11 @@ Contains `IAppPaths`, `AppDbContext`, EF Core migrations, SQLite database connec
 ### `NetWorthTracker.App`
 - The executable .NET MAUI Blazor Hybrid application for Windows and MacCatalyst.
 - Boots MAUI, initializes Blazor WebView, loads embedded `appsettings.json`, and hosts `Main.razor` / `Routes.razor`.
+
+### `NetWorthTracker.Stories`
+
+- A developer-only Blazing Story Server host for locally previewing UI components.
+- See its README for prerequisites and startup instructions.
 
 ### `NetWorthTracker.Seeder`
 - Console utility used to seed initial account and transaction balance data from CSV files (`accounts.csv`, `monthly_balances.csv`) into SQLite.

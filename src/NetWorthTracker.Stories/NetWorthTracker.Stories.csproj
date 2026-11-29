@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="BlazingStory" Version="1.0.0-preview.97" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetWorthTracker.UI\NetWorthTracker.UI.csproj" />
+  </ItemGroup>
+
+</Project>

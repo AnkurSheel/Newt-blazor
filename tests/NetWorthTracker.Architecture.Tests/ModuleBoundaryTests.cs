@@ -37,6 +37,7 @@ namespace NetWorthTracker.Architecture.Tests
                     "NetWorthTracker.Data"
                 ],
                 ["NetWorthTracker.Data"] = ["NetWorthTracker.Business"],
+                ["NetWorthTracker.Stories"] = ["NetWorthTracker.UI"],
                 ["NetWorthTracker.Seeder"] =
                 [
                     "NetWorthTracker.Business",
