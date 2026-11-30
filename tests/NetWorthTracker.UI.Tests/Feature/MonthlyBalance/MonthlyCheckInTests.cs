@@ -7,6 +7,7 @@ using Moq;
 
 using NetWorthTracker.Business.Features.Accounts.Api;
 using NetWorthTracker.Business.Features.MonthlyBalances.Api;
+using NetWorthTracker.Business.Results;
 using NetWorthTracker.TestHelpers;
 using NetWorthTracker.UI.Components;
 using NetWorthTracker.UI.Feature.MonthlyBalance;
@@ -17,13 +18,14 @@ namespace NetWorthTracker.UI.Tests.Feature.MonthlyBalance;
 public sealed class MonthlyCheckInTests : BunitContext
 {
     private readonly Mock<IAccountService> _accountService = new();
+    private readonly Mock<IMonthlyBalanceService> _monthlyBalanceService = new();
     private readonly DateOnly _selectedDate = new(2026, 6, 1);
 
     public MonthlyCheckInTests()
     {
         ServiceRegistry.ConfigureServices(Services);
         Services.AddSingleton(_accountService.Object);
-        Services.AddSingleton(Mock.Of<IMonthlyBalanceService>());
+        Services.AddSingleton(_monthlyBalanceService.Object);
         ComponentFactories.AddStub<FinancialSummaryContainer>();
         SetRendererInfo(new RendererInfo("WebView", true));
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -136,6 +138,28 @@ public sealed class MonthlyCheckInTests : BunitContext
                 () => Assert.Contains("href=\"/accounts\"", cut.Markup),
                 () => Assert.Empty(cut.FindAll("table")));
         });
+    }
+
+    [Fact]
+    public async Task Account_grid_is_not_reloaded_after_a_monthly_balance_is_saved()
+    {
+        var saved = false;
+        _accountService.Setup(service => service.GetActiveAccountsAsync(_selectedDate))
+            .ReturnsAsync(() => new List<AccountResponseDTO>
+            {
+                AccountTestHelpers.CreateAccountResponseDto(name: "Checking", balanceOnDate: saved ? 1234m : null)
+            });
+        _monthlyBalanceService.Setup(service => service.AddMonthlyBalanceAsync(It.IsAny<MonthlyBalanceCreateDTO>()))
+            .Callback(() => saved = true)
+            .ReturnsAsync(Result.Success());
+        var cut = RenderCheckIn(_selectedDate);
+        await cut.GetByRole("button", "+ Txn").ClickAsync();
+
+        await cut.GetByRole("button", "Save Transaction").ClickAsync();
+
+        Assert.Multiple(
+            () => Assert.Contains("No Data", cut.Markup),
+            () => Assert.False(cut.GetByRole("button", "+ Txn").HasAttribute("disabled")));
     }
 
     private IRenderedComponent<CascadingValue<DateOnly>> RenderCheckIn(DateOnly selectedDate)

@@ -8,6 +8,8 @@ public partial class MonthlyCheckIn
 {
     private IReadOnlyList<AccountResponseDTO> _eligibleAccounts = new List<AccountResponseDTO>();
 
+    private int _balanceChangeVersion;
+
     private bool _isTransactionModalOpen;
 
     private AccountResponseDTO? _selectedAccountForTransaction;
@@ -28,17 +30,12 @@ public partial class MonthlyCheckIn
         _isTransactionModalOpen = true;
     }
 
-    private async Task Refresh()
+    private void OnBalanceSaved()
     {
-        await LoadAccountsAsync();
+        _balanceChangeVersion++;
     }
 
     protected override async Task OnParametersSetAsync()
-    {
-        await LoadAccountsAsync();
-    }
-
-    private async Task LoadAccountsAsync()
     {
         _eligibleAccounts = await AccountService.GetActiveAccountsAsync(SelectedDate);
     }

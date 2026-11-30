@@ -9,7 +9,7 @@
 </PageHeader>
 <div class="p-4 sm:p-8 space-y-6">
     <AppErrorBoundary>
-        <FinancialSummaryContainer/>
+        <FinancialSummaryContainer RefreshVersion="_balanceChangeVersion"/>
     </AppErrorBoundary>
     @if (!Accounts.Any())
     {
@@ -90,5 +90,5 @@
                             AccountId="@(_selectedAccountForTransaction?.Id ?? 0)"
                             AccountName="@(_selectedAccountForTransaction?.Name ?? string.Empty)"
                             StartingBalance="@(_selectedAccountForTransaction?.BalanceOnDate ?? 0m)"
-                            OnTransactionSaved="Refresh"/>
+                            OnTransactionSaved="OnBalanceSaved"/>
 </div>
