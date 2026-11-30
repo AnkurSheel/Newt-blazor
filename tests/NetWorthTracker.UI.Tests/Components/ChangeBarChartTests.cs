@@ -69,10 +69,11 @@ public sealed class ChangeBarChartTests : BunitContext
             .Add(component => component.CapValues, true)
             .Add(component => component.Data, data));
 
-        var marker = cut.Find("[aria-label='Percentage change unavailable for Jan 2026']");
+        var description = $"Percentage change unavailable for {unavailablePeriod:MMM yyyy}";
+        var marker = cut.Find($"[aria-label='{description}']");
         Assert.Multiple(
             () => Assert.Equal("—", marker.TextContent),
-            () => Assert.Equal("Percentage change unavailable for Jan 2026", marker.GetAttribute("title")),
+            () => Assert.Equal(description, marker.GetAttribute("title")),
             () => Assert.Single(cut.GetAllByText("— indicates an unavailable percentage change.")));
     }
 
@@ -88,14 +89,14 @@ public sealed class ChangeBarChartTests : BunitContext
 
         Assert.Equal(
             "0%",
-            cut.Find("[aria-label='Percentage change is zero for Jan 2026']").TextContent);
+            cut.Find($"[aria-label='Percentage change is zero for {period:MMM yyyy}']").TextContent);
     }
 
     [Theory]
-    [InlineData(0.437123d, "43.71%")]
-    [InlineData(1.50321d, "150.32%")]
-    [InlineData(-1.50321d, "-150.32%")]
-    public void Actual_values_are_not_shown_as_labels_without_hover(double value, string formattedValue)
+    [InlineData(0.437123d)]
+    [InlineData(1.50321d)]
+    [InlineData(-1.50321d)]
+    public void Actual_values_are_not_shown_as_labels_without_hover(double value)
     {
         var data = new[] { new ChartData(new DateOnly(2026, 1, 1), value) };
 
@@ -104,7 +105,7 @@ public sealed class ChangeBarChartTests : BunitContext
             .Add(component => component.Format, "p")
             .Add(component => component.Data, data));
 
-        Assert.Empty(cut.GetAllByText(formattedValue));
+        Assert.Empty(cut.GetAllByText($"{value * 100:N2}%"));
     }
 
     [Fact]

@@ -58,11 +58,10 @@ public sealed class MonthlyCheckInSummaryTests : BunitContext
 
         await cut.WaitForAssertionAsync(() =>
         {
-            var asset = cut.FindComponents<FinancialCardSummary>()
-                .Single(component => component.Instance.SummaryType == SummaryType.ASSET);
+            var asset = cut.GetByText("Assets").ParentElement!;
             Assert.Multiple(
-                () => Assert.Equal(1234m, asset.Instance.Amount),
-                () => Assert.Equal(100m, asset.Instance.AbsoluteChange));
+                () => Assert.Contains(1234m.ToString("C0"), asset.TextContent),
+                () => Assert.Contains($"+{100m.ToString("C0")}", asset.TextContent));
         });
     }
 
@@ -83,9 +82,8 @@ public sealed class MonthlyCheckInSummaryTests : BunitContext
 
         await cut.GetByRole("button", "Cancel").ClickAsync();
 
-        var asset = cut.FindComponents<FinancialCardSummary>()
-            .Single(component => component.Instance.SummaryType == SummaryType.ASSET);
-        Assert.Equal(0m, asset.Instance.Amount);
+        var asset = cut.GetByText("Assets").ParentElement!;
+        Assert.Contains(0m.ToString("C0"), asset.TextContent);
     }
 
     [Fact]
@@ -107,10 +105,9 @@ public sealed class MonthlyCheckInSummaryTests : BunitContext
 
         await cut.GetByRole("button", "Save Transaction").ClickAsync();
 
-        var asset = cut.FindComponents<FinancialCardSummary>()
-            .Single(component => component.Instance.SummaryType == SummaryType.ASSET);
+        var asset = cut.GetByText("Assets").ParentElement!;
         Assert.Multiple(
-            () => Assert.Equal(0m, asset.Instance.Amount),
+            () => Assert.Contains(0m.ToString("C0"), asset.TextContent),
             () => Assert.Equal(
                 MonthlyBalanceErrors.AccountNotEligible.Message,
                 cut.FindComponent<AddMonthlyBalanceModal>().GetByRole("alert").TextContent));

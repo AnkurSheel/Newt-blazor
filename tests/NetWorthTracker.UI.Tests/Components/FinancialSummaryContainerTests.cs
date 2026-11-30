@@ -33,7 +33,9 @@ public sealed class FinancialSummaryContainerTests : BunitContext
         {
             Assert.Multiple(
                 () => Assert.Contains("No data", cut.Markup),
-                () => Assert.Empty(cut.FindComponents<FinancialCardSummary>()));
+                () => Assert.Empty(cut.GetAllByText("Assets")),
+                () => Assert.Empty(cut.GetAllByText("Debts")),
+                () => Assert.Empty(cut.GetAllByText("Networth")));
         });
     }
 

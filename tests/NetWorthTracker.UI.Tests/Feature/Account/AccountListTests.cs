@@ -123,7 +123,7 @@ public sealed class AccountListTests : BunitContext
         await cut.WaitForAssertionAsync(() =>
         {
             Assert.Multiple(
-                () => Assert.Contains("Closed Jun, 2026", cut.Markup),
+                () => Assert.Contains($"Closed {_selectedDate:MMM, yyyy}", cut.Markup),
                 () => Assert.Contains("Not yet open", cut.Markup),
                 () => Assert.Contains("Active", cut.Find("span[title='Open']").Closest("tr")!.TextContent));
         });
