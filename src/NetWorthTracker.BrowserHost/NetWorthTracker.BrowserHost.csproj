@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetWorthTracker.Common\NetWorthTracker.Common.csproj" />
+    <ProjectReference Include="..\NetWorthTracker.UI\NetWorthTracker.UI.csproj" />
+    <ProjectReference Include="..\NetWorthTracker.Business\NetWorthTracker.Business.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

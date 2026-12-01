@@ -45,7 +45,13 @@ namespace NetWorthTracker.Architecture.Tests
                     "NetWorthTracker.Data"
                 ],
                 ["NetWorthTracker.UI"] = ["NetWorthTracker.Business"],
-                ["NetWorthTracker.App"] = ["NetWorthTracker.Common", "NetWorthTracker.UI"]
+                ["NetWorthTracker.App"] = ["NetWorthTracker.Common", "NetWorthTracker.UI"],
+                ["NetWorthTracker.BrowserHost"] =
+                [
+                    "NetWorthTracker.Business",
+                    "NetWorthTracker.Common",
+                    "NetWorthTracker.UI"
+                ]
             };
 
         [Fact]

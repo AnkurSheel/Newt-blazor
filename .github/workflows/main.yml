@@ -79,7 +79,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
+      - name: Build Playwright Tests
+        run: dotnet build tests/NetWorthTracker.Playwright.Tests/NetWorthTracker.Playwright.Tests.csproj --configuration Release
+
+      - name: Install Playwright Chromium
+        run: pwsh tests/NetWorthTracker.Playwright.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
       - name: Run Tests
+        env:
+          SYNCFUSION_LICENSE_KEY: ${{ secrets.SYNCFUSION_LICENSE_KEY || secrets.SYNCFUSION_KEY }}
         run: dotnet test NetWorthTracker.Tests.slnf --configuration Release --verbosity normal
 
   getVersionFromGit:

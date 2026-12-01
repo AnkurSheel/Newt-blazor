@@ -141,7 +141,7 @@ public sealed class MonthlyCheckInTests : BunitContext
     }
 
     [Fact]
-    public async Task Account_grid_is_not_reloaded_after_a_monthly_balance_is_saved()
+    public async Task Account_grid_is_reloaded_after_a_monthly_balance_is_saved()
     {
         var saved = false;
         _accountService.Setup(service => service.GetActiveAccountsAsync(_selectedDate))
@@ -158,8 +158,8 @@ public sealed class MonthlyCheckInTests : BunitContext
         await cut.GetByRole("button", "Save Transaction").ClickAsync();
 
         Assert.Multiple(
-            () => Assert.Contains("No Data", cut.Markup),
-            () => Assert.False(cut.GetByRole("button", "+ Txn").HasAttribute("disabled")));
+            () => Assert.Contains("$1,234.00", cut.Markup),
+            () => Assert.True(cut.GetByRole("button", "+ Txn").HasAttribute("disabled")));
     }
 
     private IRenderedComponent<CascadingValue<DateOnly>> RenderCheckIn(DateOnly selectedDate)

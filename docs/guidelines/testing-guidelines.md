@@ -198,7 +198,13 @@ When generating or modifying tests, follow these guidelines and use existing tes
    - Assert rendered behavior using semantic elements, text, and accessible attributes rather than CSS classes or other styling.
    - A bUnit click can dispatch an event handler even when its rendered button is disabled. When enabled/disabled state is part of the behavior, assert the rendered `disabled` attribute directly; a click test alone does not prove the control is enabled.
 
-4. **Test Depth Based on Task Type:**
+4. **Browser Tests (Playwright):**
+   - Use `tests\NetWorthTracker.Playwright.Tests` for user journeys spanning routing, interactive rendering, and the shared UI.
+   - These tests run against the developer-only `NetWorthTracker.BrowserHost` with isolated in-memory data; they do not exercise production persistence or the MAUI host.
+   - Run them with `dotnet test tests\NetWorthTracker.Playwright.Tests\NetWorthTracker.Playwright.Tests.csproj --configuration Debug`. Install Chromium when needed with `pwsh tests\NetWorthTracker.Playwright.Tests\bin\Debug\net10.0\playwright.ps1 install chromium`.
+   - The browser host uses the configured Syncfusion license. Supply `SYNCFUSION_LICENSE_KEY` through the local `.env`/`.env.local` file or environment; CI injects the repository secret. Never commit the key.
+
+5. **Test Depth Based on Task Type:**
    - **Bug Fixes:** Write a reproduction test verifying the failure before applying the fix, then verify that the test passes.
    - **New Features:** Cover distinct meaningful happy-path, validation-boundary, and error behaviors with clean test cases, without duplicating what another test proves.
    - **Refactoring:** Rely on existing unit/component test suites; add tests if edge case coverage was missing.

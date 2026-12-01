@@ -30,9 +30,10 @@ public partial class MonthlyCheckIn
         _isTransactionModalOpen = true;
     }
 
-    private void OnBalanceSaved()
+    private async Task OnBalanceSaved()
     {
         _balanceChangeVersion++;
+        _eligibleAccounts = await AccountService.GetActiveAccountsAsync(SelectedDate);
     }
 
     protected override async Task OnParametersSetAsync()
