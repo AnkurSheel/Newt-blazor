@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1.0] - 2026-12-16
+
 ### Changed
 
 - The Net Worth chart now uses straight lines instead of curves and is labeled "Net Worth".
