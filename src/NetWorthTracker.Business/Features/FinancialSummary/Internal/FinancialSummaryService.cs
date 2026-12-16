@@ -66,8 +66,8 @@ internal sealed class FinancialSummaryService : IFinancialSummaryService
         {
             null => ChangeDirection.Unavailable,
             0 => ChangeDirection.Zero,
-            > 0 => summaryType == SummaryType.ASSET ? ChangeDirection.Positive : ChangeDirection.Negative,
-            < 0 => summaryType == SummaryType.ASSET ? ChangeDirection.Negative : ChangeDirection.Positive,
+            > 0 => summaryType != SummaryType.LIABILITY ? ChangeDirection.Positive : ChangeDirection.Negative,
+            < 0 => summaryType != SummaryType.LIABILITY ? ChangeDirection.Negative : ChangeDirection.Positive
         };
     }
 

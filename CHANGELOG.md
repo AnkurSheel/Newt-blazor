@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed net-worth change cards showing increases and decreases in the wrong direction.
+
 ## [0.3.1.0] - 2026-12-16
 
 ### Changed

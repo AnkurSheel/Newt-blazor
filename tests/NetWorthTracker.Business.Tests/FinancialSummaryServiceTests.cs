@@ -60,27 +60,106 @@ public sealed class FinancialSummaryServiceTests
             () => Assert.Null(result.NetWorthPercentChange));
     }
 
-    [Theory]
-    [InlineData(SummaryType.ASSET, 50, -50, -50, ChangeDirection.Positive)]
-    [InlineData(SummaryType.LIABILITY, -50, 50, -50, ChangeDirection.Negative)]
-    [InlineData(SummaryType.NETWORTH, -50, -50, 50, ChangeDirection.Negative)]
-    [InlineData(SummaryType.ASSET, 0, 50, 50, ChangeDirection.Zero)]
-    [InlineData(SummaryType.LIABILITY, 50, null, 50, ChangeDirection.Unavailable)]
-    public void Change_direction_reflects_the_effect_of_the_balance_change(
-        SummaryType type, int? assetChange, int? liabilityChange, int? netWorthChange, ChangeDirection expected)
+    [Fact]
+    public void Asset_change_is_positive_when_assets_increase()
     {
         var changes = new MonthlyNetworthChangeDTO(
             new DateOnly(2026, 6, 1),
-            assetChange,
+            50,
             null,
-            liabilityChange,
+            -50,
             null,
-            netWorthChange,
+            -50,
             null);
 
-        var result = _financialSummaryService.GetChangeDirection(type, changes);
+        var result = _financialSummaryService.GetChangeDirection(SummaryType.ASSET, changes);
 
-        Assert.Equal(expected, result);
+        Assert.Equal(ChangeDirection.Positive, result);
+    }
+
+    [Fact]
+    public void Liability_change_is_negative_when_liabilities_increase()
+    {
+        var changes = new MonthlyNetworthChangeDTO(
+            new DateOnly(2026, 6, 1),
+            -50,
+            null,
+            50,
+            null,
+            -50,
+            null);
+
+        var result = _financialSummaryService.GetChangeDirection(SummaryType.LIABILITY, changes);
+
+        Assert.Equal(ChangeDirection.Negative, result);
+    }
+
+    [Fact]
+    public void Net_worth_change_is_positive_when_net_worth_increases()
+    {
+        var changes = new MonthlyNetworthChangeDTO(
+            new DateOnly(2026, 6, 1),
+            -50,
+            null,
+            -50,
+            null,
+            50,
+            null);
+
+        var result = _financialSummaryService.GetChangeDirection(SummaryType.NETWORTH, changes);
+
+        Assert.Equal(ChangeDirection.Positive, result);
+    }
+
+    [Fact]
+    public void Asset_change_is_zero_when_assets_do_not_change()
+    {
+        var changes = new MonthlyNetworthChangeDTO(
+            new DateOnly(2026, 6, 1),
+            0,
+            null,
+            50,
+            null,
+            50,
+            null);
+
+        var result = _financialSummaryService.GetChangeDirection(SummaryType.ASSET, changes);
+
+        Assert.Equal(ChangeDirection.Zero, result);
+    }
+
+    [Fact]
+    public void Liability_change_is_unavailable_when_the_change_is_missing()
+    {
+        var changes = new MonthlyNetworthChangeDTO(
+            new DateOnly(2026, 6, 1),
+            50,
+            null,
+            null,
+            null,
+            50,
+            null);
+
+        var result = _financialSummaryService.GetChangeDirection(SummaryType.LIABILITY, changes);
+
+        Assert.Equal(ChangeDirection.Unavailable, result);
+    }
+
+    [Fact]
+    public void Net_worth_change_is_negative_when_net_worth_decreases()
+    {
+        var changes = new MonthlyNetworthChangeDTO(
+            new DateOnly(2026, 6, 1),
+            -50,
+            null,
+            -50,
+            null,
+            -50,
+            null);
+
+        var result = _financialSummaryService.GetChangeDirection(SummaryType.NETWORTH, changes);
+
+        Assert.Equal(ChangeDirection.Negative, result);
     }
 
     [Fact]
