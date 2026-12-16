@@ -8,16 +8,20 @@ public partial class FinancialSummaryContainer : ComponentBase
 {
     private DateOnly _lastFetchedDate;
     private MonthlyNetworthChangeDTO _monthlyNetworthChange = MonthlyNetworthChangeDTO.Default;
-    private MonthlySummaryDTO _monthlySummary = MonthlySummaryDTO.Default;
+    private MonthlySummaryDTO? _monthlySummary;
 
     [CascadingParameter]
     public DateOnly SelectedDate { get; set; }
+
+    [Inject]
+    private IFinancialSummaryService _financialSummaryService { get; set; } = null!;
 
     protected override async Task OnParametersSetAsync()
     {
         if (SelectedDate != _lastFetchedDate)
         {
             _lastFetchedDate = SelectedDate;
+
             await LoadSummaryAsync();
             await LoadMonthlyNetworthChangeAsync();
         }
@@ -25,11 +29,16 @@ public partial class FinancialSummaryContainer : ComponentBase
 
     private async Task LoadSummaryAsync()
     {
-        _monthlySummary = await FinancialSummaryService.GetMonthlySummary(SelectedDate);
+        _monthlySummary = await _financialSummaryService.GetMonthlySummary(SelectedDate);
     }
 
     private async Task LoadMonthlyNetworthChangeAsync()
     {
-        _monthlyNetworthChange = await FinancialSummaryService.GetMonthlyNetworthChangeAsync(SelectedDate);
+        _monthlyNetworthChange = await _financialSummaryService.GetMonthlyNetworthChangeAsync(SelectedDate);
+    }
+
+    private ChangeDirection GetChangeDirection(SummaryType summaryType)
+    {
+        return _financialSummaryService.GetChangeDirection(summaryType, _monthlyNetworthChange);
     }
 }

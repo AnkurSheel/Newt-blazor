@@ -99,6 +99,56 @@ public sealed class DashboardTests : BunitContext
         });
     }
 
+    [Fact]
+    public async Task Trend_charts_preserve_missing_periods_as_gaps()
+    {
+        var january2026 = new DateOnly(2026, 1, 1);
+        var march2026 = new DateOnly(2026, 3, 1);
+        var december2024 = new DateOnly(2024, 12, 1);
+        var june2026 = new DateOnly(2026, 6, 1);
+        SetupMonthlyTrends([
+            new TrendDTO(january2026, 100m, null, null),
+            new TrendDTO(march2026, 300m, null, null)
+        ]);
+        SetupYearlyTrends([
+            new TrendDTO(december2024, 100m, null, null),
+            new TrendDTO(june2026, 300m, null, null)
+        ]);
+
+        var cut = Render<UI.Feature.Dashboard.Dashboard>();
+
+        await cut.WaitForAssertionAsync(() =>
+        {
+            var yearly = cut.FindComponents<Trends>()[0].Instance;
+            var monthly = cut.FindComponents<Trends>()[1].Instance;
+            Assert.Multiple(
+                () => Assert.Equal(
+                    [january2026, new DateOnly(2026, 2, 1), march2026],
+                    monthly.CumulativeData.Select(point => point.Period)),
+                () => Assert.Equal(
+                    new double?[] { 100d, null, 300d },
+                    monthly.CumulativeData.Select(point => point.Value)),
+                () => Assert.Equal(
+                    new double?[] { null, null, null },
+                    monthly.PercentChangeData.Select(point => point.Value)),
+                () => Assert.Equal(
+                    new double?[] { null, null, null },
+                    monthly.AbsoluteChangeData.Select(point => point.Value)),
+                () => Assert.Equal(
+                    [december2024, new DateOnly(2025, 1, 1), june2026],
+                    yearly.CumulativeData.Select(point => point.Period)),
+                () => Assert.Equal(
+                    new double?[] { 100d, null, 300d },
+                    yearly.CumulativeData.Select(point => point.Value)),
+                () => Assert.Equal(
+                    new double?[] { null, null, null },
+                    yearly.PercentChangeData.Select(point => point.Value)),
+                () => Assert.Equal(
+                    new double?[] { null, null, null },
+                    yearly.AbsoluteChangeData.Select(point => point.Value)));
+        });
+    }
+
     private void SetupMonthlyTrends(IReadOnlyList<TrendDTO> trends)
     {
         _financialSummaryService.Setup(service => service.GetMonthlyTrendsAsync(It.IsAny<DateOnly>()))

@@ -22,9 +22,10 @@
                 <ChartSeries DataSource="@Data"
                              XName="Period"
                              YName="Value"
-                             Type="ChartSeriesType.SplineArea"
+                             Type="ChartSeriesType.Area"
                              Fill="var(--color-chart-area-fill)"
                              Width="2.5">
+                    <ChartEmptyPointSettings Mode="EmptyPointMode.Gap"/>
                     <ChartSeriesBorder Color="var(--color-chart-area-outline)" Width="2.5"/>
                     @if (ShowMarkers)
                     {

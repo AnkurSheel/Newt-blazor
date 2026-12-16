@@ -7,25 +7,27 @@ namespace NetWorthTracker.UI.Components;
 public partial class FinancialCardSummary : ComponentBase
 {
     [Parameter]
-    public decimal Amount { get; set; }
+    public decimal? Amount { get; set; }
 
     [Parameter]
-    public float PercentageChange { get; set; }
+    public float? PercentageChange { get; set; }
 
     [Parameter]
-    public decimal AbsoluteChange { get; set; }
+    public decimal? AbsoluteChange { get; set; }
+
+    [Parameter]
+    public ChangeDirection Direction { get; set; }
 
     [Parameter]
     public SummaryType SummaryType { get; set; }
 
-    private string GetChangeCssClass()
+    private PillVariant GetChangeVariant()
     {
-        return PercentageChange switch
+        return Direction switch
         {
-            0 => "text-foreground-muted bg-background-page border-outline",
-            _ => IsPositiveOutcome()
-                ? "bg-financial-positive-emphasis/10 text-financial-positive border-financial-positive-emphasis/20"
-                : "bg-trend-negative-emphasis/10 text-trend-negative border-trend-negative-emphasis/20"
+            ChangeDirection.Positive => PillVariant.Positive,
+            ChangeDirection.Negative => PillVariant.Negative,
+            _ => PillVariant.Neutral
         };
     }
 
@@ -40,30 +42,24 @@ public partial class FinancialCardSummary : ComponentBase
         };
     }
 
-    private string GetFormattedAmount(decimal amount)
+    private string GetFormattedAmount(decimal? amount)
     {
-        return amount.ToString("C0");
+        return amount == null ? "No Data" : amount.Value.ToString("C0");
     }
 
     private string GetFormattedPercentageChange()
     {
-        var formattedPercentageChange = PercentageChange.ToString("P2");
+        if (!PercentageChange.HasValue)
+        {
+            return "Unavailable";
+        }
 
+        var formattedPercentageChange = PercentageChange.Value.ToString("P2");
         return PercentageChange switch
         {
             > 0 => $"↑ {formattedPercentageChange}",
             < 0 => $"↓ {formattedPercentageChange}",
             _ => $"→ {formattedPercentageChange}"
-        };
-    }
-
-    private bool IsPositiveOutcome()
-    {
-        return PercentageChange switch
-        {
-            > 0 => SummaryType == SummaryType.ASSET || SummaryType == SummaryType.NETWORTH,
-            < 0 => SummaryType == SummaryType.LIABILITY,
-            _ => false
         };
     }
 
@@ -78,14 +74,30 @@ public partial class FinancialCardSummary : ComponentBase
         };
     }
 
-    private string GetFormattedAbsoluteChange(decimal absoluteChange)
+    private string GetFormattedAbsoluteChange()
     {
-        var formattedAbsoluteChange = $"+{Math.Abs(absoluteChange):C0}";
-
-        return PercentageChange switch
+        if (!AbsoluteChange.HasValue || Direction == ChangeDirection.Unavailable)
         {
-            0 => formattedAbsoluteChange,
-            _ => IsPositiveOutcome() ? formattedAbsoluteChange : $"-{Math.Abs(absoluteChange):C0}"
-        };
+            return "Unavailable";
+        }
+
+        var formattedAbsoluteChange = Math.Abs(AbsoluteChange.Value).ToString("C0");
+        return Direction == ChangeDirection.Negative ? $"-{formattedAbsoluteChange}" : $"+{formattedAbsoluteChange}";
+    }
+
+    private string GetPercentageChangeLabel()
+    {
+        var label = SummaryType == SummaryType.LIABILITY
+            ? "Liability balance percentage change"
+            : $"{GetTitle()} percentage change";
+        return $"{label}: {GetFormattedPercentageChange()}";
+    }
+
+    private string GetAbsoluteChangeLabel()
+    {
+        var label = SummaryType == SummaryType.LIABILITY
+            ? "Liability impact on net worth"
+            : $"{GetTitle()} change";
+        return $"{label}: {GetFormattedAbsoluteChange()}";
     }
 }

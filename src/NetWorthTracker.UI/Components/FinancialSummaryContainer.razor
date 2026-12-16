@@ -1,21 +1,20 @@
 ﻿@using NetWorthTracker.Business.Features.FinancialSummary.Api
-@inject IFinancialSummaryService FinancialSummaryService
-
 <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-
     <FinancialCardSummary SummaryType="SummaryType.ASSET"
-                          Amount="_monthlySummary.TotalAssets"
+                          Amount="_monthlySummary?.TotalAssets"
                           AbsoluteChange="_monthlyNetworthChange.AbsoluteAssetChange"
+                          Direction="@GetChangeDirection(SummaryType.ASSET)"
                           PercentageChange="_monthlyNetworthChange.AssetPercentChange"/>
 
     <FinancialCardSummary SummaryType="SummaryType.LIABILITY"
-                          Amount="_monthlySummary.TotalLiabilities"
+                          Amount="_monthlySummary?.TotalLiabilities"
                           AbsoluteChange="_monthlyNetworthChange.AbsoluteLiabilityChange"
+                          Direction="@GetChangeDirection(SummaryType.LIABILITY)"
                           PercentageChange="_monthlyNetworthChange.LiabilityPercentChange"/>
 
     <FinancialCardSummary SummaryType="SummaryType.NETWORTH"
-                          Amount="_monthlySummary.NetWorth"
+                          Amount="_monthlySummary?.NetWorth"
                           AbsoluteChange="_monthlyNetworthChange.AbsoluteNetWorthChange"
+                          Direction="@GetChangeDirection(SummaryType.NETWORTH)"
                           PercentageChange="_monthlyNetworthChange.NetWorthPercentChange"/>
-
 </section>

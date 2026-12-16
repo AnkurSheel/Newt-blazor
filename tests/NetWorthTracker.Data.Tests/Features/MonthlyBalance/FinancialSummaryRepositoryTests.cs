@@ -27,17 +27,31 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Zero_summary_is_returned_when_no_balances_exist_for_selected_date()
+    public async Task No_summary_is_returned_when_no_balances_exist_for_selected_date()
     {
         var queryDate = new DateOnly(2026, 5, 1);
 
         var result = await _financialSummaryRepository.GetMonthlySummaryAsync(queryDate);
 
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task Recorded_zero_balances_are_returned_as_a_zero_summary()
+    {
+        var queryDate = new DateOnly(2026, 5, 1);
+        var checkingAccountId = await AccountTestHelpers.AddAccount(_database);
+        await MonthlyBalanceTestHelpers.AddMonthlyBalance(
+            _database,
+            new MonthlyBalanceEntity(checkingAccountId, queryDate, 0m));
+
+        var result = await _financialSummaryRepository.GetMonthlySummaryAsync(queryDate);
+
         Assert.Multiple(
-            () => Assert.Equal(DateOnly.MinValue, result.SelectedDate),
-            () => Assert.Equal(0m, result.TotalAssets),
-            () => Assert.Equal(0m, result.TotalLiabilities),
-            () => Assert.Equal(0m, result.NetWorth));
+            () => Assert.Equal(queryDate, result?.SelectedDate),
+            () => Assert.Equal(0m, result?.TotalAssets),
+            () => Assert.Equal(0m, result?.TotalLiabilities),
+            () => Assert.Equal(0m, result?.NetWorth));
     }
 
     [Fact]
@@ -65,10 +79,10 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
         var result = await _financialSummaryRepository.GetMonthlySummaryAsync(queryDate);
 
         Assert.Multiple(
-            () => Assert.Equal(queryDate, result.SelectedDate),
-            () => Assert.Equal(20000.00m, result.TotalAssets),
-            () => Assert.Equal(5000.00m, result.TotalLiabilities),
-            () => Assert.Equal(15000.00m, result.NetWorth));
+            () => Assert.Equal(queryDate, result?.SelectedDate),
+            () => Assert.Equal(20000.00m, result?.TotalAssets),
+            () => Assert.Equal(5000.00m, result?.TotalLiabilities),
+            () => Assert.Equal(15000.00m, result?.NetWorth));
     }
 
     [Fact]
@@ -92,7 +106,7 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
 
         var result = await _financialSummaryRepository.GetMonthlySummaryAsync(queryDate);
 
-        Assert.Equal(1000m, result.TotalAssets);
+        Assert.Equal(1000m, result?.TotalAssets);
     }
 
     [Fact]
@@ -117,7 +131,7 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
 
         var result = await _financialSummaryRepository.GetMonthlySummaryAsync(queryDate);
 
-        Assert.Equal(2000m, result.TotalAssets);
+        Assert.Equal(2000m, result?.TotalAssets);
     }
 
     [Fact]

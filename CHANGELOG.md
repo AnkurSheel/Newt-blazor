@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Net Worth chart now uses straight lines instead of curves and is labeled "Net Worth".
+
+### Fixed
+
+- Dashboard summaries now show when monthly data is missing instead of treating it as a zero balance.
+- Net-worth change cards and trend charts now show absolute changes when net worth crosses zero; percentage changes may be unavailable.
+- Missing months or years now appear as gaps in trend charts, and changes after a gap are unavailable instead of being compared with an earlier period.
+- Percentage-change trend charts now cap bars at ±100% for readability and mark zero or unavailable changes.
+
 ## [0.3.0.0] - 2026-11-28
 
 ### Changed
