@@ -32,8 +32,13 @@ public sealed class FinancialSummaryContainerTests : BunitContext
         await cut.WaitForAssertionAsync(() =>
         {
             Assert.Multiple(
-                () => Assert.Contains("No data", cut.Markup),
-                () => Assert.Empty(cut.FindComponents<FinancialCardSummary>()));
+                () => Assert.Equal(
+                    3,
+                    cut.GetAllByText("No Data")
+                        .Count),
+                () => Assert.Single(cut.GetAllByText("Assets")),
+                () => Assert.Single(cut.GetAllByText("Debts")),
+                () => Assert.Single(cut.GetAllByText("Networth")));
         });
     }
 

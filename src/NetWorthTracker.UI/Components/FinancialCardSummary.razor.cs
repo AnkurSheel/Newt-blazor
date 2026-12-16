@@ -7,7 +7,7 @@ namespace NetWorthTracker.UI.Components;
 public partial class FinancialCardSummary : ComponentBase
 {
     [Parameter]
-    public decimal Amount { get; set; }
+    public decimal? Amount { get; set; }
 
     [Parameter]
     public float? PercentageChange { get; set; }
@@ -42,9 +42,9 @@ public partial class FinancialCardSummary : ComponentBase
         };
     }
 
-    private string GetFormattedAmount(decimal amount)
+    private string GetFormattedAmount(decimal? amount)
     {
-        return amount.ToString("C0");
+        return amount == null ? "No Data" : amount.Value.ToString("C0");
     }
 
     private string GetFormattedPercentageChange()
