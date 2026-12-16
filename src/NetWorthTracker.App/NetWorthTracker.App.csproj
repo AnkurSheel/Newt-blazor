@@ -76,10 +76,10 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.14"/>
-        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.14"/>
-        <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.14"/>
-        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.14"/>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16"/>
     </ItemGroup>
 
     <ItemGroup>
