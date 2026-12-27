@@ -105,7 +105,7 @@ public sealed class AccountListTests : BunitContext
     }
 
     [Fact]
-    public async Task Account_statuses_use_current_local_month_when_all_filter_is_selected()
+    public async Task Closed_date_is_shown_only_when_present_on_the_all_tab()
     {
         AccountTestHelpers.SetupActiveAccountService(_accountService, []);
         _accountService.Setup(service => service.GetAccountsAsync(new DateOnly(2026, 6, 1)))

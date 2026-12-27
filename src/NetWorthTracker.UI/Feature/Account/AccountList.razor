@@ -1,18 +1,18 @@
 ﻿@page "/accounts"
 @using NetWorthTracker.Business.Features.Accounts.Api
 
-<PageHeader Title="Accounts"/>
+<PageHeader Title="Account Management"/>
 <div class="p-4 sm:p-8">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-1">
         <!-- Left Group: Filter Tabs & Count Badge -->
         <div class="flex items-center gap-3 flex-wrap">
             <div
                 class="inline-flex p-1 bg-background-panel rounded-xl border border-outline/80 text-xs font-medium shadow-inner">
-                @foreach (var status in new[] { "Active", "Closed", "All" })
+                @foreach (var status in Filters)
                 {
                     <button @onclick="() => SelectFilterAsync(status)"
                             type="button"
-                            class="px-3.5 py-1.5 rounded-lg transition-all duration-150 font-medium @(_filterStatus == status ? "bg-background-interactive text-foreground-inverse shadow-sm border border-outline-strong/50" : "text-foreground-muted hover:text-foreground-secondary hover:bg-background-page/50")">
+                            class="px-3.5 py-1.5 rounded-lg transition-all duration-150 font-medium @GetFilterClass(status)">
                         @status
                     </button>
                 }
@@ -25,87 +25,60 @@
         </div>
 
         <!-- Right Group: Primary Action Button -->
-        <button @onclick="() => _isOpen = true"
+        <button @onclick="OpenAddAccount"
                 type="button"
                 class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-brand-primary hover:bg-brand-primary-hover active:bg-brand-primary-active text-foreground-inverse font-medium text-xs sm:text-sm rounded-xl shadow-md shadow-brand-primary/20 hover:shadow-brand-primary-hover/30 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-accent shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24"
-                 stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-            </svg>
+            <PlusIcon/>
             <span>Add Account</span>
         </button>
     </div>
 
     <!-- Grid Container -->
     <div class="w-full overflow-x-auto rounded-xl border border-outline shadow-2xl bg-background-panel">
-        <SfGrid DataSource="@_accounts" TValue="AccountResponseDTO" AllowPaging="true" AllowSorting="true"
+        <SfGrid @key="_filterStatus" DataSource="@_accounts" TValue="AccountResponseDTO" AllowPaging="true"
+                AllowSorting="true"
                 Width="100%">
             <GridPageSettings PageSize="10" PageSizes="true"></GridPageSettings>
             <GridColumns>
 
                 <!-- Account Name -->
-                <GridColumn Field="@nameof(AccountResponseDTO.Name)" HeaderText="Account Name" Width="30%">
+                <GridColumn Field="@nameof(AccountResponseDTO.Name)" HeaderText="Account Name">
                     <Template>
-                        @{
-                            var item = (AccountResponseDTO)context;
-                            <AccountName Account="item" SelectedDate="_currentMonth" />
-                        }
+                        <AccountName Name="@(((AccountResponseDTO)context).Name)"/>
                     </Template>
                 </GridColumn>
 
                 <!-- Type -->
-                <GridColumn Field="@nameof(AccountResponseDTO.Type)" HeaderText="Type" Width="15%">
+                <GridColumn Field="@nameof(AccountResponseDTO.Type)" HeaderText="Type">
                     <Template>
-                        @{
-                            var item = (AccountResponseDTO)context;
-                            <AccountTypeBadge Type="item.Type" />
-                        }
+                        <AccountTypeBadge Type="@(((AccountResponseDTO)context).Type)"/>
                     </Template>
                 </GridColumn>
 
                 <!-- Open Date -->
-                <GridColumn Field="@nameof(AccountResponseDTO.OpenDate)" HeaderText="Open Date" Width="18%">
+                <GridColumn Field="@nameof(AccountResponseDTO.OpenDate)" HeaderText="Open Date">
                     <Template>
-                        @{
-                            var item = (AccountResponseDTO)context;
-                            <span
-                                class="text-xs font-mono text-foreground-muted bg-background-page border border-outline px-2 py-1 rounded inline-block">
-                                @item.OpenDate.ToString("MMM yyyy")
-                            </span>
-                        }
+                        <span
+                            class="text-xs font-mono text-foreground-muted bg-background-page border border-outline px-2 py-1 rounded inline-block">
+                            @FormatOpenDate((AccountResponseDTO)context)
+                        </span>
                     </Template>
                 </GridColumn>
 
-                <!-- Status / Closed Date -->
-                <GridColumn Field="@nameof(AccountResponseDTO.ClosedDate)" HeaderText="Status / Closed Date"
-                            Width="17%">
-                    <Template>
-                        @{
-                            var item = (AccountResponseDTO)context;
-                            if (item.OpenDate > _currentMonth)
+                @if (ShowClosedDateColumn)
+                {
+                    <GridColumn Field="@nameof(AccountResponseDTO.ClosedDate)" HeaderText="Closed Date">
+                        <Template>
+                            @if (context is AccountResponseDTO { ClosedDate: not null } account)
                             {
                                 <span
                                     class="text-xs font-mono text-foreground-muted bg-background-page border border-outline px-2 py-1 rounded inline-block">
-                                    Not yet open
+                                    @FormatClosedDate(account)
                                 </span>
                             }
-                            else if (item.IsClosedOn(_currentMonth))
-                            {
-                                <span
-                                    class="text-xs font-mono text-foreground-muted bg-background-page border border-outline px-2 py-1 rounded inline-block">
-                                    Closed @item.ClosedDate?.ToString("MMM, yyyy")
-                                </span>
-                            }
-                            else
-                            {
-                                <span
-                                    class="inline-flex items-center gap-1.5 text-xs text-financial-positive font-medium">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-financial-positive animate-pulse"></span> Active
-                                </span>
-                            }
-                        }
-                    </Template>
-                </GridColumn>
+                        </Template>
+                    </GridColumn>
+                }
             </GridColumns>
         </SfGrid>
     </div>

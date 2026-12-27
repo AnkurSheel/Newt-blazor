@@ -30,8 +30,7 @@
                 <GridColumn Field="@nameof(AccountResponseDTO.Name)" HeaderText="Account Name" Width="30%">
                     <Template>
                         @{
-                            var item = (AccountResponseDTO)context;
-                            <AccountName Account="item" SelectedDate="SelectedDate" />
+                            <AccountName Name="@((AccountResponseDTO)context).Name"/>
                         }
                     </Template>
                 </GridColumn>
