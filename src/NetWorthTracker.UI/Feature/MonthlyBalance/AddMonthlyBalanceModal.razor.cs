@@ -102,6 +102,11 @@ public partial class AddMonthlyBalanceModal
         }
     }
 
+    private Task OnVisibleChanged(bool isVisible)
+    {
+        return !isVisible && IsVisible ? CloseModal() : Task.CompletedTask;
+    }
+
     private async Task CloseModal()
     {
         _errorMessage = null;

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a Settings screen with live previews for Warm Paper, Ember Ledger, Sage Ledger, and Pine Shadow. Warm Paper is the default, and the app remembers your choice on the device.
+
+### Changed
+
+- Renamed Accounts to Account Management in the navigation and page header.
+- The Closed and All tabs now show a Closed Date column in place of account status labels. The Active tab omits the column.
+- Closed account names use standard text in Account Management and Monthly Check-in.
+
 ## [0.3.2.0] - 2026-12-16
 
 ### Fixed

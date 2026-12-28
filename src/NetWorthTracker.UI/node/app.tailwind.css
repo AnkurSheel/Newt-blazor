@@ -1,34 +1,37 @@
 ﻿@import "tailwindcss";
 
 @theme static {
+    /* Unset tokens are supplied by the active palette. */
   /* Application surfaces */
-  --color-background-page: var(--color-slate-900);
-  --color-background-panel: var(--color-slate-950);
-  --color-background-overlay: var(--color-slate-950);
-  --color-background-interactive: var(--color-slate-800);
-  --color-background-hover: var(--color-slate-700);
+    --color-background-page: unset;
+    --color-background-panel: unset;
+    --color-background-overlay: unset;
+    --color-background-interactive: unset;
+    --color-background-hover: unset;
 
   /* Text and outlines */
-  --color-foreground: var(--color-slate-100);
-  --color-foreground-secondary: var(--color-slate-200);
-  --color-foreground-tertiary: var(--color-slate-300);
-  --color-foreground-muted: var(--color-slate-400);
-  --color-foreground-disabled: var(--color-slate-500);
-  --color-foreground-faint: var(--color-slate-600);
+    --color-foreground: unset;
+    --color-foreground-secondary: var(--color-foreground);
+    --color-foreground-tertiary: var(--color-foreground-muted);
+    --color-foreground-muted: unset;
+    --color-foreground-disabled: var(--color-foreground-muted);
+    --color-foreground-faint: var(--color-foreground-muted);
   --color-foreground-inverse: var(--color-white);
-  --color-outline: var(--color-slate-800);
-  --color-outline-strong: var(--color-slate-700);
-  --color-outline-muted: var(--color-slate-600);
+    --color-outline: unset;
+    --color-outline-strong: unset;
+    --color-outline-muted: var(--color-outline-strong);
+    --color-control-outline: var(--color-outline-strong);
+    --color-focus-indicator: var(--color-brand-accent);
 
   /* Brand actions */
-  --color-brand-accent: var(--color-indigo-400);
-  --color-brand-accent-muted: var(--color-indigo-300);
-  --color-brand-primary: var(--color-indigo-600);
-  --color-brand-primary-hover: var(--color-indigo-500);
-  --color-brand-primary-active: var(--color-indigo-700);
-  --color-brand-outline: var(--color-indigo-800);
-  --color-brand-background: var(--color-indigo-950);
-  --color-brand-background-hover: var(--color-indigo-900);
+    --color-brand-accent: unset;
+    --color-brand-accent-muted: var(--color-brand-accent);
+    --color-brand-primary: unset;
+    --color-brand-primary-hover: unset;
+    --color-brand-primary-active: unset;
+    --color-brand-outline: var(--color-control-outline);
+    --color-brand-background: var(--color-background-interactive);
+    --color-brand-background-hover: var(--color-background-hover);
 
   /* Account and feedback states */
   --color-financial-positive: var(--color-emerald-400);
@@ -53,17 +56,264 @@
   --color-metric-liability: var(--color-rose-400);
   --color-metric-liability-outline: var(--color-rose-500);
   --color-metric-liability-background: var(--color-rose-800);
-  --color-metric-net-worth: var(--color-violet-400);
-  --color-metric-net-worth-outline: var(--color-violet-500);
-  --color-metric-net-worth-background: var(--color-violet-800);
+    --color-metric-net-worth: unset;
+    --color-metric-net-worth-outline: unset;
+    --color-metric-net-worth-background: unset;
 
   /* Syncfusion charts */
+    --color-chart-label: var(--color-foreground-muted);
   --color-chart-axis: var(--color-outline-strong);
   --color-chart-grid: var(--color-outline);
   --color-chart-area-outline: var(--color-brand-accent);
   --color-chart-area-fill: color-mix(in srgb, var(--color-brand-accent) 15%, transparent);
   --color-chart-positive: var(--color-financial-positive-emphasis);
-  --color-chart-negative: var(--color-rose-500);
+    --color-chart-negative: var(--color-rose-400);
+}
+
+/* Light colors also cover missing or retired theme IDs at startup. */
+:root:not(:where([data-theme="ember-ledger"], [data-theme="pine-shadow"])),
+:is([data-theme-preview="warm-paper"], [data-theme-preview="sage-ledger"]) {
+    color-scheme: light;
+    --color-background-overlay: #162035;
+    --color-foreground-secondary: var(--color-foreground);
+    --color-foreground-tertiary: var(--color-foreground-muted);
+    --color-foreground-disabled: var(--color-foreground-muted);
+    --color-foreground-faint: var(--color-foreground-muted);
+    --color-outline-strong: #677483;
+    --color-outline-muted: var(--color-outline-strong);
+    --color-brand-accent-muted: var(--color-brand-accent);
+    --color-brand-outline: var(--color-control-outline);
+    --color-brand-background: var(--color-background-interactive);
+    --color-brand-background-hover: var(--color-background-hover);
+
+    --color-financial-positive: #116341;
+    --color-financial-positive-emphasis: #178255;
+    --color-financial-positive-outline: #a7d7bd;
+    --color-financial-positive-background: #e5f6ed;
+    --color-account-liability: #a22d4b;
+    --color-account-liability-focus: #942541;
+    --color-account-liability-outline: #edbdca;
+    --color-account-liability-background: #fceaf0;
+    --color-feedback-error: #9b2340;
+    --color-feedback-error-focus: #8c1e38;
+    --color-feedback-error-outline: var(--color-account-liability-outline);
+    --color-feedback-error-background: var(--color-account-liability-background);
+    --color-trend-negative: #ae2c40;
+    --color-trend-negative-emphasis: #bb354e;
+    --color-metric-asset: #12635e;
+    --color-metric-asset-outline: #a7d7cd;
+    --color-metric-asset-background: #ccefe5;
+    --color-metric-liability: #982f4a;
+    --color-metric-liability-outline: #edbdca;
+    --color-metric-liability-background: #fadde7;
+    --color-chart-negative: var(--color-trend-negative-emphasis);
+}
+
+:is([data-theme-preview="ember-ledger"], [data-theme-preview="pine-shadow"]) {
+    --color-financial-positive: var(--color-emerald-400);
+    --color-financial-positive-emphasis: var(--color-emerald-500);
+    --color-trend-negative: var(--color-red-400);
+    --color-trend-negative-emphasis: var(--color-red-500);
+}
+
+:root:not(:where([data-theme="sage-ledger"], [data-theme="ember-ledger"], [data-theme="pine-shadow"])),
+[data-theme-preview="warm-paper"] {
+    --color-background-page: #f8f3e9;
+    --color-background-panel: #fffcf6;
+    --color-background-interactive: #f3e6d1;
+    --color-background-hover: #ecddca;
+    --color-foreground: #32261d;
+    --color-foreground-muted: #635244;
+    --color-outline: #e0d3bf;
+    --color-brand-accent: #78501b;
+    --color-brand-primary: #8c5c20;
+    --color-brand-primary-hover: #754a17;
+    --color-brand-primary-active: #603b11;
+    --color-metric-net-worth: #784616;
+    --color-metric-net-worth-background: #f8eacd;
+    --color-metric-net-worth-outline: #dbbe89;
+}
+
+:root[data-theme="sage-ledger"],
+[data-theme-preview="sage-ledger"] {
+    --color-background-page: #eef4ed;
+    --color-background-panel: #fbfdf9;
+    --color-background-interactive: #ddebda;
+    --color-background-hover: #d0e2ce;
+    --color-foreground: #1d3127;
+    --color-foreground-muted: #496155;
+    --color-outline: #d3e0d1;
+    --color-brand-accent: #61501c;
+    --color-brand-primary: #6f5b20;
+    --color-brand-primary-hover: #5c4b18;
+    --color-brand-primary-active: #4a3c12;
+    --color-metric-net-worth: #535516;
+    --color-metric-net-worth-background: #eef1d8;
+    --color-metric-net-worth-outline: #cacd9c;
+}
+
+/* Companion accents are separate from the gain, loss, and liability colors. */
+:root:is([data-theme="ember-ledger"], [data-theme="pine-shadow"]),
+:is([data-theme-preview="ember-ledger"], [data-theme-preview="pine-shadow"]) {
+    color-scheme: dark;
+    --color-foreground-secondary: var(--color-foreground);
+    --color-foreground-disabled: var(--color-slate-500);
+    --color-foreground-faint: var(--color-slate-600);
+    --color-foreground-tertiary: color-mix(in srgb, var(--color-foreground) 55%, var(--color-foreground-muted));
+    --color-foreground-inverse: #161410;
+    --color-outline-muted: var(--color-outline-strong);
+    --color-brand-accent-muted: color-mix(in srgb, var(--color-brand-accent) 80%, white);
+    --color-brand-primary: var(--color-brand-accent);
+    --color-brand-primary-hover: var(--color-brand-accent-muted);
+    --color-brand-primary-active: color-mix(in srgb, var(--color-brand-accent) 85%, black);
+    --color-brand-outline: var(--color-outline-strong);
+    --color-brand-background: var(--color-background-interactive);
+    --color-brand-background-hover: var(--color-background-hover);
+    --color-metric-net-worth: var(--color-brand-accent);
+    --color-metric-net-worth-outline: var(--color-brand-accent);
+    --color-chart-negative: var(--color-trend-negative);
+}
+
+:root[data-theme="ember-ledger"],
+[data-theme-preview="ember-ledger"] {
+    --color-background-page: #1d1512;
+    --color-background-panel: #2b201b;
+    --color-background-overlay: #160f0c;
+    --color-background-interactive: #392a23;
+    --color-background-hover: #47332a;
+    --color-foreground: #f8ede6;
+    --color-foreground-muted: #cab3a6;
+    --color-outline: #52392d;
+    --color-outline-strong: #987b6c;
+    --color-brand-accent: #f4ac69;
+    --color-metric-net-worth-background: #53351f;
+}
+
+:root[data-theme="pine-shadow"],
+[data-theme-preview="pine-shadow"] {
+    --color-background-page: #111b16;
+    --color-background-panel: #1c2a21;
+    --color-background-overlay: #0c1510;
+    --color-background-interactive: #293a2f;
+    --color-background-hover: #34483b;
+    --color-foreground: #eaf3eb;
+    --color-foreground-muted: #a8beae;
+    --color-outline: #364b3d;
+    --color-outline-strong: #7e9a88;
+    --color-brand-accent: #d5c37c;
+    --color-metric-net-worth-background: #3e3922;
+}
+
+/* Bind Syncfusion colors on <html> so popups and their triggers share a palette. */
+:root.e-dark-mode {
+    --color-sf-content-bg-color: var(--color-background-panel);
+    --color-sf-content-bg-color-alt1: var(--color-background-page);
+    --color-sf-content-bg-color-alt2: var(--color-background-interactive);
+    --color-sf-content-bg-color-hover: var(--color-background-hover);
+    --color-sf-content-bg-color-pressed: var(--color-background-interactive);
+    --color-sf-content-bg-color-focus: var(--color-background-interactive);
+    --color-sf-content-bg-color-selected: var(--color-background-interactive);
+    --color-sf-content-bg-color-disabled: var(--color-background-page);
+    --color-sf-flyout-bg-color: var(--color-background-panel);
+    --color-sf-flyout-bg-color-hover: var(--color-background-hover);
+    --color-sf-flyout-bg-color-pressed: var(--color-background-interactive);
+    --color-sf-flyout-bg-color-focus: var(--color-background-interactive);
+    --color-sf-flyout-bg-color-selected: var(--color-background-interactive);
+    --color-sf-overlay-bg-color: color-mix(in srgb, var(--color-background-overlay) 65%, transparent);
+    --color-sf-table-bg-color-hover: var(--color-background-hover);
+    --color-sf-table-bg-color-pressed: var(--color-background-interactive);
+    --color-sf-table-bg-color-selected: var(--color-background-interactive);
+    --color-sf-text-input-bg-color: var(--color-background-panel);
+
+    --color-sf-content-text-color: var(--color-foreground);
+    --color-sf-content-text-color-alt1: var(--color-foreground-secondary);
+    --color-sf-content-text-color-alt2: var(--color-foreground-tertiary);
+    --color-sf-content-text-color-alt3: var(--color-foreground-muted);
+    --color-sf-content-text-color-alt4: var(--color-foreground-muted);
+    --color-sf-content-text-color-hover: var(--color-foreground);
+    --color-sf-content-text-color-pressed: var(--color-foreground);
+    --color-sf-content-text-color-focus: var(--color-foreground);
+    --color-sf-content-text-color-selected: var(--color-foreground);
+    --color-sf-placeholder-text-color: var(--color-foreground-muted);
+    --color-sf-flyout-text-color: var(--color-foreground);
+    --color-sf-flyout-text-color-hover: var(--color-foreground);
+    --color-sf-flyout-text-color-pressed: var(--color-foreground);
+    --color-sf-flyout-text-color-focus: var(--color-foreground);
+    --color-sf-flyout-text-color-selected: var(--color-foreground);
+    --color-sf-table-text-color-hover: var(--color-foreground);
+    --color-sf-table-text-color-pressed: var(--color-foreground);
+    --color-sf-table-text-color-selected: var(--color-foreground);
+    --color-sf-icon-color: var(--color-foreground-muted);
+    --color-sf-icon-color-hover: var(--color-foreground);
+    --color-sf-icon-color-pressed: var(--color-foreground);
+    --color-sf-close-icon-color: var(--color-foreground-muted);
+
+    --color-sf-border-light: var(--color-outline);
+    --color-sf-border: var(--color-control-outline);
+    --color-sf-border-hover: var(--color-control-outline);
+    --color-sf-border-focus: var(--color-focus-indicator);
+    --color-sf-border-selected: var(--color-focus-indicator);
+    --color-sf-border-error: var(--color-feedback-error);
+    --color-sf-flyout-border: var(--color-outline);
+    --color-sf-dialog-border: var(--color-outline);
+    --color-sf-primary: var(--color-brand-primary);
+    --color-sf-primary-text-color: var(--color-foreground-inverse);
+    --color-sf-primary-light: var(--color-background-interactive);
+    --color-sf-primary-lighter: var(--color-background-interactive);
+    --color-sf-primary-dark: var(--color-brand-accent);
+    --color-sf-primary-darker: var(--color-brand-accent);
+}
+
+:root .monthly-balance-dialog.e-dialog {
+    border-radius: 0.75rem;
+    max-width: calc(100% - 2rem);
+    background: var(--color-background-page);
+}
+
+:root .monthly-balance-dialog .e-dlg-header,
+:root .monthly-balance-dialog .e-dlg-content {
+    color: var(--color-foreground);
+}
+
+/* The host's default link color sits outside Tailwind's utility layer. */
+:root nav a {
+    color: var(--color-foreground-muted);
+}
+
+:root nav a:hover {
+    color: var(--color-foreground);
+}
+
+:root nav a[aria-current="page"],
+:root a.text-brand-accent {
+    color: var(--color-brand-accent);
+}
+
+:root :focus-visible {
+    outline: 2px solid var(--color-focus-indicator);
+    outline-offset: 2px;
+}
+
+/* Syncfusion resets control outlines. Draw the focus ring on the perimeter
+   of grouped inputs, and directly on the other dialog and popup controls. */
+:root :is(.e-dialog, .e-popup) :focus:not(.e-input-group *),
+:root .e-input-group:has(:focus-visible),
+:root .e-dialog .e-input-group:focus-within {
+    outline: 2px solid var(--color-focus-indicator) !important;
+    outline-offset: 2px;
+}
+
+:root .e-input-group :focus-visible {
+    outline: none;
+}
+
+:root input[type="checkbox"] {
+    accent-color: var(--color-brand-primary);
+}
+
+:root .e-popup :is([role="option"][aria-selected="true"], td[aria-selected="true"]) {
+    font-weight: 700;
+    text-decoration: underline;
 }
 
 @source "../**/*.razor";

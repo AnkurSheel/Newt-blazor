@@ -77,19 +77,11 @@ public sealed class AccountListTests : BunitContext
     [Fact]
     public async Task Future_accounts_are_displayed_when_all_filter_is_selected()
     {
-        AccountTestHelpers.SetupActiveAccountService(
-            _accountService,
-            new List<AccountResponseDTO>
-            {
-                AccountTestHelpers.CreateAccountResponseDto(name: "Active Account"),
-                AccountTestHelpers.CreateAccountResponseDto(name: "Future Account", openDate: new DateOnly(2026, 7, 1))
-            });
-        _accountService.Setup(service => service.GetAccountsAsync(It.IsAny<DateOnly>()))
-            .ReturnsAsync(
-            [
-                AccountTestHelpers.CreateAccountResponseDto(name: "Active Account"),
-                AccountTestHelpers.CreateAccountResponseDto(name: "Future Account", openDate: new DateOnly(2026, 7, 1))
-            ]);
+        var activeAccount = AccountTestHelpers.CreateAccountResponseDto(1, "Active Account");
+        var futureAccount = AccountTestHelpers.CreateAccountResponseDto(2, "Future Account", new DateOnly(2026, 7, 1));
+        AccountTestHelpers.SetupActiveAccountService(_accountService, [activeAccount]);
+        _accountService.Setup(service => service.GetAccountsAsync(_selectedDate))
+            .ReturnsAsync([activeAccount, futureAccount]);
 
         IRenderedComponent<CascadingValue<DateOnly>> cut = RenderList(_selectedDate);
         await cut.GetByRole("button", "All")
@@ -99,33 +91,42 @@ public sealed class AccountListTests : BunitContext
         {
             Assert.Multiple(
                 () => Assert.Contains("Active Account", cut.Markup),
-                () => Assert.Contains("Future Account", cut.Markup),
-                () => Assert.Contains("Not yet open", cut.Markup));
+                () => Assert.Contains("Future Account", cut.Markup));
         });
     }
 
     [Fact]
-    public async Task Account_statuses_use_current_local_month_when_all_filter_is_selected()
+    public async Task Closed_date_is_shown_only_when_present_on_the_all_tab()
     {
         AccountTestHelpers.SetupActiveAccountService(_accountService, []);
-        _accountService.Setup(service => service.GetAccountsAsync(new DateOnly(2026, 6, 1)))
+        _accountService.Setup(service => service.GetAccountsAsync(_selectedDate))
             .ReturnsAsync(
             [
-                AccountTestHelpers.CreateAccountResponseDto(1, "Open", new DateOnly(2026, 6, 1)),
+                AccountTestHelpers.CreateAccountResponseDto(1, "Open", new DateOnly(2026, 5, 1)),
                 AccountTestHelpers.CreateAccountResponseDto(
-                    2, "Closed", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 1)),
-                AccountTestHelpers.CreateAccountResponseDto(3, "Future", new DateOnly(2026, 7, 1))
+                    2,
+                    "Closed",
+                    new DateOnly(2026, 1, 1),
+                    new DateOnly(2026, 6, 1))
             ]);
-        IRenderedComponent<CascadingValue<DateOnly>> cut = RenderList(new DateOnly(2026, 1, 1));
+        IRenderedComponent<CascadingValue<DateOnly>> cut = RenderList(_selectedDate);
 
         await cut.GetByRole("button", "All").ClickAsync();
 
         await cut.WaitForAssertionAsync(() =>
         {
+            var columnHeaders = cut.FindAll("th")
+                .Select(header => header.TextContent.Trim())
+                .ToArray();
+            var closedAccountRow = cut.Find("span[title='Closed']")
+                .Closest("tr")!;
+            var openAccountRow = cut.Find("span[title='Open']")
+                .Closest("tr")!;
+
             Assert.Multiple(
-                () => Assert.Contains("Closed Jun, 2026", cut.Markup),
-                () => Assert.Contains("Not yet open", cut.Markup),
-                () => Assert.Contains("Active", cut.Find("span[title='Open']").Closest("tr")!.TextContent));
+                () => Assert.StartsWith("Closed Date", columnHeaders[^1]),
+                () => Assert.Equal("Jun 2026", closedAccountRow.QuerySelector("td:last-child")!.TextContent.Trim()),
+                () => Assert.Empty(openAccountRow.QuerySelector("td:last-child")!.TextContent.Trim()));
         });
     }
 
