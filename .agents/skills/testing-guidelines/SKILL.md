@@ -5,12 +5,20 @@ description: Write, revise, and review automated tests for features and regressi
 
 # Testing Guidelines
 
-Read [project conventions](references/project-conventions.md) for local fixtures and helpers. Check adjacent tests before adding coverage.
+Read [testing strategy](references/testing-strategy.md) to choose the layer and [project conventions](references/project-conventions.md) for local fixtures and helpers. Check adjacent tests before adding coverage.
 
 ## Choose a behavior
 
-- Add a case only when it can catch a distinct regression in an outcome, boundary, or error. For a bug, confirm the test fails for the expected reason before the fix and passes afterward.
+- Identify the distinct regression each case catches. Strengthen weak assertions and consolidate or remove redundant cases after checking that every distinct outcome, boundary and error remains covered.
+- Group tests by the domain and behavior of the primary assertion. A month change that refreshes balances belongs in MonthlyCheckInTests. Preserving that month across pages belongs in CheckInNavigationTests. Keep a cross-domain journey together when it verifies one integration outcome.
 - Exercise behavior through public APIs. Skip trivial data holders, pass-through methods, and static labels. Test an internal algorithm directly only when isolation provides substantial diagnostic value.
+
+## Verify every new or materially changed test
+
+1. Demonstrate that the test fails for the regression it protects against. For a bug fix, run it before the fix. For working behavior, temporarily introduce a realistic defect in an isolated local copy, such as dropping a query filter or skipping a UI refresh. Protect existing user edits and snapshot baselines.
+2. Run the affected test and inspect the failure. Confirm the intended assertion catches the defect. Build failures, unrelated exceptions and deliberately changing an expected value do not count. For theories, demonstrate detection for each distinct behavior or boundary. One defect may verify several cases if each failure is confirmed.
+3. If the test still passes, investigate and strengthen it, then repeat. Always undo only the temporary defects and their generated changes, even if the run fails. Rerun against the correct implementation and confirm the tests pass.
+4. Report the cases verified, the defect used and the passing rerun. Identify any unverified cases and the specific blocker. Treat outstanding verification as incomplete. Changes to assertions, setup, inputs or interactions that affect coverage are material. Pure renames and moves with identical behavior only need a passing rerun.
 
 ## Shared conventions
 
@@ -24,6 +32,6 @@ Read [project conventions](references/project-conventions.md) for local fixtures
 ## Specialized guidance
 
 - For facts, theories, and grouped assertions, see [xUnit](references/xunit.md).
-- For component interactions and rendered state, see [bUnit](references/bunit.md).
+- For user interactions and their visible outcomes, see [bUnit](references/bunit.md).
 - For database isolation and persistence, see [EF Core](references/ef-core.md).
 - For dependency setup and interaction checks, see [test doubles](references/test-doubles.md).
