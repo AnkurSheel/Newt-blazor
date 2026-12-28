@@ -70,11 +70,11 @@
                     <Template>
                         @{
                             var item = (AccountResponseDTO)context;
-                            <button @onclick="() => OpenAddTransactionModal(item)"
+                            <button @onclick="() => OpenAddBalanceModal(item)"
                                     disabled="@item.BalanceOnDate.HasValue"
-                                    title="@(item.BalanceOnDate.HasValue ? $"Transaction already recorded for {SelectedDate:MMM yyyy}" : "Add transaction")"
+                                    title="@(item.BalanceOnDate.HasValue ? $"Balance already recorded for {SelectedDate:MMM yyyy}" : "Add balance")"
                                     class="px-2.5 py-1 text-xs font-medium rounded-md transition inline-flex items-center gap-1 text-brand-accent bg-brand-background/60 border border-control-outline hover:bg-brand-background-hover/80 cursor-pointer disabled:bg-background-page disabled:border-outline disabled:text-foreground-disabled disabled:cursor-not-allowed disabled:opacity-50">
-                                <span>+ Txn</span>
+                                <span>+ Balance</span>
                             </button>
                         }
                     </Template>
@@ -85,9 +85,9 @@
         </div>
     }
 
-    <AddMonthlyBalanceModal @bind-IsVisible="_isTransactionModalOpen"
-                            AccountId="@(_selectedAccountForTransaction?.Id ?? 0)"
-                            AccountName="@(_selectedAccountForTransaction?.Name ?? string.Empty)"
-                            StartingBalance="@(_selectedAccountForTransaction?.BalanceOnDate ?? 0m)"
-                            OnTransactionSaved="Refresh"/>
+    <AddMonthlyBalanceModal @bind-IsVisible="_isBalanceModalOpen"
+                            AccountId="@(_selectedAccountForBalance?.Id ?? 0)"
+                            AccountName="@(_selectedAccountForBalance?.Name ?? string.Empty)"
+                            StartingBalance="@(_selectedAccountForBalance?.BalanceOnDate ?? 0m)"
+                            OnBalanceSaved="Refresh"/>
 </div>

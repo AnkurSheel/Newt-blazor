@@ -9,24 +9,24 @@ public partial class MonthlyCheckIn
     private IReadOnlyList<AccountResponseDTO> _eligibleAccounts = new List<AccountResponseDTO>();
 
     private int _summaryVersion;
-    private bool _isTransactionModalOpen;
+    private bool _isBalanceModalOpen;
 
-    private AccountResponseDTO? _selectedAccountForTransaction;
+    private AccountResponseDTO? _selectedAccountForBalance;
 
     [CascadingParameter]
     public DateOnly SelectedDate { get; set; }
 
     private IEnumerable<AccountResponseDTO> Accounts => _eligibleAccounts;
 
-    private void OpenAddTransactionModal(AccountResponseDTO account)
+    private void OpenAddBalanceModal(AccountResponseDTO account)
     {
         if (account.BalanceOnDate.HasValue)
         {
             return;
         }
 
-        _selectedAccountForTransaction = account;
-        _isTransactionModalOpen = true;
+        _selectedAccountForBalance = account;
+        _isBalanceModalOpen = true;
     }
 
     private async Task Refresh()

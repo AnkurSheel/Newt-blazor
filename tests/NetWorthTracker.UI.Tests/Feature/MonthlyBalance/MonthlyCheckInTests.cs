@@ -48,7 +48,9 @@ public sealed class MonthlyCheckInTests : BunitContext
 
         await app.GetByRole("button", "Next month").ClickAsync();
 
-        await app.WaitForAssertionAsync(() => Assert.False(app.GetByRole("button", "+ Txn").HasAttribute("disabled")));
+        await app.WaitForAssertionAsync(() => Assert.False(
+            app.GetByRole("button", "+ Balance")
+                .HasAttribute("disabled")));
     }
 
     [Fact]
@@ -58,7 +60,9 @@ public sealed class MonthlyCheckInTests : BunitContext
 
         await app.GetByRole("button", "Next month").ClickAsync();
 
-        await app.WaitForAssertionAsync(() => Assert.True(app.GetByRole("button", "+ Txn").HasAttribute("disabled")));
+        await app.WaitForAssertionAsync(() => Assert.True(
+            app.GetByRole("button", "+ Balance")
+                .HasAttribute("disabled")));
     }
 
     [Theory]
@@ -146,7 +150,7 @@ public sealed class MonthlyCheckInTests : BunitContext
         await page.GetByLabelText("Balance Amount")
             .ChangeAsync(new ChangeEventArgs { Value = "432" });
 
-        await page.GetByRole("button", "Save Transaction")
+        await page.GetByRole("button", "Save Balance")
             .ClickAsync();
 
         await page.WaitForAssertionAsync(() =>
@@ -160,7 +164,7 @@ public sealed class MonthlyCheckInTests : BunitContext
                         .ParentElement!.TextContent),
                 () => Assert.Contains(amount.ToString("C2"), row.TextContent),
                 () => Assert.True(row.QuerySelector("button")!.HasAttribute("disabled")),
-                () => Assert.Empty(page.GetAllByRole("button", "Save Transaction")));
+                () => Assert.Empty(page.GetAllByRole("button", "Save Balance")));
         });
     }
 

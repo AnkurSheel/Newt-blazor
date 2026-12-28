@@ -49,7 +49,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
         IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal();
         await PressSaveButton(modal);
 
-        await PickerInteraction.ChangeMonthAsync(modal, "Transaction Date", June.AddMonths(-1));
+        await PickerInteraction.ChangeMonthAsync(modal, "Balance Month", June.AddMonths(-1));
 
         Assert.Empty(modal.GetAllByRole("alert"));
     }
@@ -65,7 +65,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
         _monthlyBalanceService.Setup(service => service.GetBalanceByDateAsync(12, new DateOnly(2025, 12, 1)))
             .ReturnsAsync(decemberBalance);
         IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal();
-        await PickerInteraction.ChangeMonthAsync(modal, "Transaction Date", new DateOnly(2026, 1, 1));
+        await PickerInteraction.ChangeMonthAsync(modal, "Balance Month", new DateOnly(2026, 1, 1));
 
         await modal.GetByRole("button", "Copy balance from last month")
             .ClickAsync();
@@ -95,7 +95,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
         var visibilityChanges = new List<bool>();
         IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(() => saved = true, visibilityChanges.Add);
         await PressSaveButton(modal);
-        await PickerInteraction.ChangeMonthAsync(modal, "Transaction Date", may);
+        await PickerInteraction.ChangeMonthAsync(modal, "Balance Month", may);
 
         await PressSaveButton(modal);
 
@@ -117,7 +117,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
         try
         {
             await modal.WaitForAssertionAsync(() => Assert.True(
-                modal.GetByRole("button", "Save Transaction")
+                modal.GetByRole("button", "Save Balance")
                     .HasAttribute("disabled")));
         }
         finally
@@ -143,7 +143,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
                 {
                 }))
             .Add(
-                component => component.OnTransactionSaved,
+                component => component.OnBalanceSaved,
                 onSaved
                 ?? (() =>
                 {
@@ -152,7 +152,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
 
     private static Task PressSaveButton(IRenderedComponent<AddMonthlyBalanceModal> modal)
     {
-        return modal.GetByRole("button", "Save Transaction")
+        return modal.GetByRole("button", "Save Balance")
             .ClickAsync(new MouseEventArgs());
     }
 }

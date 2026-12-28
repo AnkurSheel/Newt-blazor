@@ -3,7 +3,7 @@
 @inject IMonthlyBalanceService MonthlyBalanceService
 
 <SfDialog Width="448px"
-          Header="Add Transaction"
+          Header="Add Balance"
           IsModal="true"
           Visible="@IsVisible"
           VisibleChanged="@OnVisibleChanged"
@@ -24,8 +24,8 @@
                     </div>
 
                     <!-- Month Picker (Restricted to max = current month) -->
-                    <MonthYearPicker Label="Transaction Date"
-                                     @bind-Value="_transactionDate"
+                    <MonthYearPicker Label="Balance Month"
+                                     @bind-Value="_balanceMonth"
                                      @bind-Value:after="ClearError"></MonthYearPicker>
 
                     <!-- Balance Input -->
@@ -59,7 +59,7 @@
                     <button @onclick="SaveMonthlyBalance"
                             disabled="@_isSaving"
                             class="px-4 py-2 bg-brand-primary hover:bg-brand-primary-hover text-foreground-inverse font-medium text-xs rounded-lg shadow transition-[background-color]">
-                        Save Transaction
+                        Save Balance
                     </button>
                 </div>
             </div>

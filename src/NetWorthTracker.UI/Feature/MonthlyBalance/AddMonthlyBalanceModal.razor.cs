@@ -10,7 +10,7 @@ public partial class AddMonthlyBalanceModal
     private TimeProvider Clock { get; set; } = null!;
 
     private decimal _balance;
-    private DateOnly? _transactionDate;
+    private DateOnly? _balanceMonth;
     private string? _errorMessage;
     private bool _isSaving;
 
@@ -30,23 +30,23 @@ public partial class AddMonthlyBalanceModal
     public decimal StartingBalance { get; set; }
 
     [Parameter]
-    public EventCallback OnTransactionSaved { get; set; }
+    public EventCallback OnBalanceSaved { get; set; }
 
     protected override void OnParametersSet()
     {
         _balance = StartingBalance;
         var now = Clock.GetLocalNow();
-        _transactionDate = new DateOnly(now.Year, now.Month, 1);
+        _balanceMonth = new DateOnly(now.Year, now.Month, 1);
     }
 
     private async Task CopyBalanceFromLastMonthAsync()
     {
-        if (_transactionDate == null)
+        if (_balanceMonth == null)
         {
             return;
         }
 
-        var lastMonthDate = _transactionDate.Value.AddMonths(-1);
+        var lastMonthDate = _balanceMonth.Value.AddMonths(-1);
         var lastMonthBalance = await MonthlyBalanceService.GetBalanceByDateAsync(AccountId, lastMonthDate);
         _balance = lastMonthBalance ?? 0.0m;
     }
@@ -63,7 +63,7 @@ public partial class AddMonthlyBalanceModal
             return;
         }
 
-        if (_transactionDate == null)
+        if (_balanceMonth == null)
         {
             return;
         }
@@ -73,14 +73,14 @@ public partial class AddMonthlyBalanceModal
         try
         {
             var result = await MonthlyBalanceService.AddMonthlyBalanceAsync(
-                new MonthlyBalanceCreateDTO(AccountId, _transactionDate.Value, _balance));
+                new MonthlyBalanceCreateDTO(AccountId, _balanceMonth.Value, _balance));
             if (result.IsFailure)
             {
                 _errorMessage = result.Error.Message;
                 return;
             }
 
-            await OnTransactionSaved.InvokeAsync();
+            await OnBalanceSaved.InvokeAsync();
             await CloseModal();
         }
         finally
