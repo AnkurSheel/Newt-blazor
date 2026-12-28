@@ -18,8 +18,9 @@
                 <div>
                     <!-- Header Box Section Layout -->
                     <div class="flex items-center justify-between pb-6 border-b border-outline">
-                        <h3 class="text-lg font-semibold text-foreground-inverse">Add New Account</h3>
-                        <button @onclick="CloseModal" class="text-foreground-muted hover:text-foreground-inverse text-xl transition">✕
+                        <h3 class="text-lg font-semibold text-foreground">Add New Account</h3>
+                        <button @onclick="CloseModal" aria-label="Close add account"
+                                class="text-foreground-muted hover:text-foreground text-xl transition">✕
                         </button>
                     </div>
 
@@ -40,8 +41,7 @@
                                 Name</label>
                             <SfTextBox ID="account-name" @bind-Value="_newAccountName"
                                        Placeholder="e.g. Primary Checking"
-                                       @bind-Value:after="ClearAccountNameError"
-                                       CssClass="e-dark-mode"/>
+                                       @bind-Value:after="ClearAccountNameError"/>
                             @if (_accountNameError is not null)
                             {
                                 <p role="alert" class="mt-1 text-sm text-feedback-error">@_accountNameError</p>
@@ -78,7 +78,8 @@
                 <!-- Footer Call to Action Panel Layout Elements -->
                 <div class="pt-6 mt-6 border-t border-outline flex items-center justify-end gap-3">
                     <button @onclick="CloseModal"
-                            class="px-4 py-2 text-sm font-medium text-foreground-muted hover:text-foreground-inverse transition">Cancel
+                            class="px-4 py-2 text-sm font-medium text-foreground-muted hover:text-foreground transition">
+                        Cancel
                     </button>
                     <button @onclick="SaveAccount" disabled="@_isSaving"
                             class="px-5 py-2 text-sm font-medium bg-brand-primary hover:bg-brand-primary-hover text-foreground-inverse rounded-lg shadow transition">

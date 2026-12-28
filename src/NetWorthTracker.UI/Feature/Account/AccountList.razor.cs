@@ -36,7 +36,7 @@ public partial class AccountList
     private string GetFilterClass(AccountFilter filter)
     {
         return _filterStatus == filter
-            ? "bg-background-interactive text-foreground-inverse shadow-sm border border-outline-strong/50"
+            ? "bg-background-interactive text-foreground shadow-sm border border-outline-strong/50"
             : "text-foreground-muted hover:text-foreground-secondary hover:bg-background-page/50";
     }
 
