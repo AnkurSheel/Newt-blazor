@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0.0] - 2026-12-28
+
 ### Added
 
 - Added a Settings screen with live previews for Warm Paper, Ember Ledger, Sage Ledger, and Pine Shadow. Warm Paper is the default, and the app remembers your choice on the device.
