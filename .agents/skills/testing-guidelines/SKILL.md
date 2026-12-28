@@ -5,12 +5,12 @@ description: Write, revise, and review automated tests for features and regressi
 
 # Testing Guidelines
 
-Read [testing strategy](references/testing-strategy.md) to choose the layer and [project conventions](references/project-conventions.md) for local fixtures and helpers. Check adjacent tests before adding coverage.
+Read [testing strategy](references/testing-strategy.md) to choose the layer and [project conventions](references/project-conventions.md) for local terminology, tools, fixtures and verification steps. Check adjacent tests before adding coverage.
 
 ## Choose a behavior
 
 - Identify the distinct regression each case catches. Strengthen weak assertions and consolidate or remove redundant cases after checking that every distinct outcome, boundary and error remains covered.
-- Group tests by the domain and behavior of the primary assertion. A month change that refreshes balances belongs in MonthlyCheckInTests. Preserving that month across pages belongs in CheckInNavigationTests. Keep a cross-domain journey together when it verifies one integration outcome.
+- Group tests by the behavior the primary assertion verifies. For example, group a filter that updates results with search tests and a filter that survives navigation with navigation tests. Keep a journey across features together when it verifies one integration outcome.
 - Exercise behavior through public APIs. Skip trivial data holders, pass-through methods, and static labels. Test an internal algorithm directly only when isolation provides substantial diagnostic value.
 
 ## Verify every new or materially changed test
@@ -22,7 +22,7 @@ Read [testing strategy](references/testing-strategy.md) to choose the layer and 
 
 ## Shared conventions
 
-- Name the outcome first, followed by the condition when useful. Capitalize only the first word and separate words with underscores, as in `Submission_is_rejected_when_the_name_is_empty`.
+- Write each test name as a plain-English sentence that makes sense without the class name or specialized knowledge. Put the outcome first, followed by the condition when useful. Follow the project's naming style. See [test naming examples](references/xunit.md#test-names).
 - Use one Arrange, Act, Assert sequence. Setup may establish prior state. Split journeys at each transition that needs its own assertion.
 - Keep scenario inputs visible and move incidental defaults into helpers. Create only the state each test needs. Use fixed dates or a controlled clock. Keep network and filesystem access out of unit tests.
 - Keep branches and loops out of tests. Write separate tests for enabled and disabled flag states. Parameterize cases only when the inputs and expected values vary while the test logic stays the same.
