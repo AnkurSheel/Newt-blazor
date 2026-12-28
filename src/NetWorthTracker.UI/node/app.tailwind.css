@@ -1,36 +1,37 @@
 ﻿@import "tailwindcss";
 
 @theme static {
+    /* Unset tokens are supplied by the active palette. */
   /* Application surfaces */
-  --color-background-page: var(--color-slate-900);
-  --color-background-panel: var(--color-slate-950);
-  --color-background-overlay: var(--color-slate-950);
-  --color-background-interactive: var(--color-slate-800);
-  --color-background-hover: var(--color-slate-700);
+    --color-background-page: unset;
+    --color-background-panel: unset;
+    --color-background-overlay: unset;
+    --color-background-interactive: unset;
+    --color-background-hover: unset;
 
   /* Text and outlines */
-  --color-foreground: var(--color-slate-100);
-  --color-foreground-secondary: var(--color-slate-200);
-  --color-foreground-tertiary: var(--color-slate-300);
-  --color-foreground-muted: var(--color-slate-400);
-  --color-foreground-disabled: var(--color-slate-500);
-  --color-foreground-faint: var(--color-slate-600);
+    --color-foreground: unset;
+    --color-foreground-secondary: var(--color-foreground);
+    --color-foreground-tertiary: var(--color-foreground-muted);
+    --color-foreground-muted: unset;
+    --color-foreground-disabled: var(--color-foreground-muted);
+    --color-foreground-faint: var(--color-foreground-muted);
   --color-foreground-inverse: var(--color-white);
-  --color-outline: var(--color-slate-800);
-    --color-outline-strong: var(--color-slate-500);
-  --color-outline-muted: var(--color-slate-600);
+    --color-outline: unset;
+    --color-outline-strong: unset;
+    --color-outline-muted: var(--color-outline-strong);
     --color-control-outline: var(--color-outline-strong);
     --color-focus-indicator: var(--color-brand-accent);
 
   /* Brand actions */
-  --color-brand-accent: var(--color-indigo-400);
-  --color-brand-accent-muted: var(--color-indigo-300);
-  --color-brand-primary: var(--color-indigo-600);
-    --color-brand-primary-hover: var(--color-indigo-700);
-    --color-brand-primary-active: var(--color-indigo-800);
-  --color-brand-outline: var(--color-indigo-800);
-  --color-brand-background: var(--color-indigo-950);
-  --color-brand-background-hover: var(--color-indigo-900);
+    --color-brand-accent: unset;
+    --color-brand-accent-muted: var(--color-brand-accent);
+    --color-brand-primary: unset;
+    --color-brand-primary-hover: unset;
+    --color-brand-primary-active: unset;
+    --color-brand-outline: var(--color-control-outline);
+    --color-brand-background: var(--color-background-interactive);
+    --color-brand-background-hover: var(--color-background-hover);
 
   /* Account and feedback states */
   --color-financial-positive: var(--color-emerald-400);
@@ -55,9 +56,9 @@
   --color-metric-liability: var(--color-rose-400);
   --color-metric-liability-outline: var(--color-rose-500);
   --color-metric-liability-background: var(--color-rose-800);
-  --color-metric-net-worth: var(--color-violet-400);
-  --color-metric-net-worth-outline: var(--color-violet-500);
-  --color-metric-net-worth-background: var(--color-violet-800);
+    --color-metric-net-worth: unset;
+    --color-metric-net-worth-outline: unset;
+    --color-metric-net-worth-background: unset;
 
   /* Syncfusion charts */
     --color-chart-label: var(--color-foreground-muted);
@@ -69,20 +70,9 @@
     --color-chart-negative: var(--color-rose-400);
 }
 
-/* Midnight Indigo is the default and the explicit "dark" theme.
-   The Settings picker can apply a theme by setting data-theme on <html>. */
-:root,
-:root[data-theme="dark"] {
-    color-scheme: dark;
-}
-
-:root:is(
-  [data-theme="indigo-daylight"],
-  [data-theme="coastal-teal"],
-  [data-theme="warm-paper"],
-  [data-theme="sage-ledger"],
-  [data-theme="graphite-cobalt"]
-) {
+/* Light colors also cover missing or retired theme IDs at startup. */
+:root:not(:where([data-theme="ember-ledger"], [data-theme="pine-shadow"])),
+:is([data-theme-preview="warm-paper"], [data-theme-preview="sage-ledger"]) {
     color-scheme: light;
     --color-background-overlay: #162035;
     --color-foreground-secondary: var(--color-foreground);
@@ -119,41 +109,15 @@
     --color-chart-negative: var(--color-trend-negative-emphasis);
 }
 
-:root[data-theme="indigo-daylight"] {
-    --color-background-page: #f4f6fc;
-    --color-background-panel: #ffffff;
-    --color-background-interactive: #e8ebfd;
-    --color-background-hover: #dee4f8;
-    --color-foreground: #171d36;
-    --color-foreground-muted: #485672;
-    --color-outline: #d6ddef;
-    --color-brand-accent: #4535b5;
-    --color-brand-primary: #5145c8;
-    --color-brand-primary-hover: #4235ab;
-    --color-brand-primary-active: #342c91;
-    --color-metric-net-worth: #4435a3;
-    --color-metric-net-worth-background: #ede9ff;
-    --color-metric-net-worth-outline: #c9bdf7;
+:is([data-theme-preview="ember-ledger"], [data-theme-preview="pine-shadow"]) {
+    --color-financial-positive: var(--color-emerald-400);
+    --color-financial-positive-emphasis: var(--color-emerald-500);
+    --color-trend-negative: var(--color-red-400);
+    --color-trend-negative-emphasis: var(--color-red-500);
 }
 
-:root[data-theme="coastal-teal"] {
-    --color-background-page: #f0f8f8;
-    --color-background-panel: #ffffff;
-    --color-background-interactive: #d9f0ef;
-    --color-background-hover: #cce7e7;
-    --color-foreground: #122c34;
-    --color-foreground-muted: #395d62;
-    --color-outline: #cbdfe0;
-    --color-brand-accent: #075d65;
-    --color-brand-primary: #08727a;
-    --color-brand-primary-hover: #085c65;
-    --color-brand-primary-active: #064a52;
-    --color-metric-net-worth: #145778;
-    --color-metric-net-worth-background: #e0f2fb;
-    --color-metric-net-worth-outline: #aacde2;
-}
-
-:root[data-theme="warm-paper"] {
+:root:not(:where([data-theme="sage-ledger"], [data-theme="ember-ledger"], [data-theme="pine-shadow"])),
+[data-theme-preview="warm-paper"] {
     --color-background-page: #f8f3e9;
     --color-background-panel: #fffcf6;
     --color-background-interactive: #f3e6d1;
@@ -161,16 +125,17 @@
     --color-foreground: #32261d;
     --color-foreground-muted: #635244;
     --color-outline: #e0d3bf;
-    --color-brand-accent: #814222;
-    --color-brand-primary: #914b2a;
-    --color-brand-primary-hover: #793b20;
-    --color-brand-primary-active: #622d18;
+    --color-brand-accent: #78501b;
+    --color-brand-primary: #8c5c20;
+    --color-brand-primary-hover: #754a17;
+    --color-brand-primary-active: #603b11;
     --color-metric-net-worth: #784616;
     --color-metric-net-worth-background: #f8eacd;
     --color-metric-net-worth-outline: #dbbe89;
 }
 
-:root[data-theme="sage-ledger"] {
+:root[data-theme="sage-ledger"],
+[data-theme-preview="sage-ledger"] {
     --color-background-page: #eef4ed;
     --color-background-panel: #fbfdf9;
     --color-background-interactive: #ddebda;
@@ -178,30 +143,65 @@
     --color-foreground: #1d3127;
     --color-foreground-muted: #496155;
     --color-outline: #d3e0d1;
-    --color-brand-accent: #305b42;
-    --color-brand-primary: #36664a;
-    --color-brand-primary-hover: #2b543d;
-    --color-brand-primary-active: #214532;
+    --color-brand-accent: #61501c;
+    --color-brand-primary: #6f5b20;
+    --color-brand-primary-hover: #5c4b18;
+    --color-brand-primary-active: #4a3c12;
     --color-metric-net-worth: #535516;
     --color-metric-net-worth-background: #eef1d8;
     --color-metric-net-worth-outline: #cacd9c;
 }
 
-:root[data-theme="graphite-cobalt"] {
-    --color-background-page: #f1f3f5;
-    --color-background-panel: #ffffff;
-    --color-background-interactive: #dde7f8;
-    --color-background-hover: #d3dff1;
-    --color-foreground: #161c26;
-    --color-foreground-muted: #444f61;
-    --color-outline: #d5dae2;
-    --color-brand-accent: #164d9b;
-    --color-brand-primary: #1759b7;
-    --color-brand-primary-hover: #124a9c;
-    --color-brand-primary-active: #113b79;
-    --color-metric-net-worth: #1c498c;
-    --color-metric-net-worth-background: #e3ecfb;
-    --color-metric-net-worth-outline: #abbfe0;
+/* Companion accents are separate from the gain, loss, and liability colors. */
+:root:is([data-theme="ember-ledger"], [data-theme="pine-shadow"]),
+:is([data-theme-preview="ember-ledger"], [data-theme-preview="pine-shadow"]) {
+    color-scheme: dark;
+    --color-foreground-secondary: var(--color-foreground);
+    --color-foreground-disabled: var(--color-slate-500);
+    --color-foreground-faint: var(--color-slate-600);
+    --color-foreground-tertiary: color-mix(in srgb, var(--color-foreground) 55%, var(--color-foreground-muted));
+    --color-foreground-inverse: #161410;
+    --color-outline-muted: var(--color-outline-strong);
+    --color-brand-accent-muted: color-mix(in srgb, var(--color-brand-accent) 80%, white);
+    --color-brand-primary: var(--color-brand-accent);
+    --color-brand-primary-hover: var(--color-brand-accent-muted);
+    --color-brand-primary-active: color-mix(in srgb, var(--color-brand-accent) 85%, black);
+    --color-brand-outline: var(--color-outline-strong);
+    --color-brand-background: var(--color-background-interactive);
+    --color-brand-background-hover: var(--color-background-hover);
+    --color-metric-net-worth: var(--color-brand-accent);
+    --color-metric-net-worth-outline: var(--color-brand-accent);
+    --color-chart-negative: var(--color-trend-negative);
+}
+
+:root[data-theme="ember-ledger"],
+[data-theme-preview="ember-ledger"] {
+    --color-background-page: #1d1512;
+    --color-background-panel: #2b201b;
+    --color-background-overlay: #160f0c;
+    --color-background-interactive: #392a23;
+    --color-background-hover: #47332a;
+    --color-foreground: #f8ede6;
+    --color-foreground-muted: #cab3a6;
+    --color-outline: #52392d;
+    --color-outline-strong: #987b6c;
+    --color-brand-accent: #f4ac69;
+    --color-metric-net-worth-background: #53351f;
+}
+
+:root[data-theme="pine-shadow"],
+[data-theme-preview="pine-shadow"] {
+    --color-background-page: #111b16;
+    --color-background-panel: #1c2a21;
+    --color-background-overlay: #0c1510;
+    --color-background-interactive: #293a2f;
+    --color-background-hover: #34483b;
+    --color-foreground: #eaf3eb;
+    --color-foreground-muted: #a8beae;
+    --color-outline: #364b3d;
+    --color-outline-strong: #7e9a88;
+    --color-brand-accent: #d5c37c;
+    --color-metric-net-worth-background: #3e3922;
 }
 
 /* Bind Syncfusion colors on <html> so popups and their triggers share a palette. */
