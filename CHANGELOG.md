@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Monthly Check-in now uses Add Balance, Balance Month, and Save Balance to make it clear that you are recording an account balance for a specific month.
+
+### Fixed
+
+- Monthly Check-in now updates net worth and its monthly change as soon as you save a balance.
+- Fixed a rare issue where dashboard trends could use different months or Add Balance could default to the wrong year if the date changed while the screen was opening.
+
 ## [0.4.0.0] - 2026-12-28
 
 ### Added
