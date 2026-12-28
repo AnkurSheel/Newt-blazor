@@ -30,7 +30,7 @@
                 <GridColumn Field="@nameof(AccountResponseDTO.Name)" HeaderText="Account Name" Width="30%">
                     <Template>
                         @{
-                            <AccountName Name="@((AccountResponseDTO)context).Name"/>
+                            <AccountName Name="@(((AccountResponseDTO)context).Name)"/>
                         }
                     </Template>
                 </GridColumn>
