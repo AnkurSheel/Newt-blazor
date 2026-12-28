@@ -17,5 +17,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\NetWorthTracker.Business\NetWorthTracker.Business.csproj"/>
+        <InternalsVisibleTo Include="NetWorthTracker.UI.Tests"/>
     </ItemGroup>
 </Project>

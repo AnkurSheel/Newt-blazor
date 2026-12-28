@@ -48,7 +48,7 @@ namespace NetWorthTracker.Architecture.Tests
             };
 
         [Fact]
-        public void Projects_follow_the_permitted_dependency_graph()
+        public void Projects_only_depend_on_projects_they_are_allowed_to_use()
         {
             var repositoryRoot = FindRepositoryRoot();
             var sourceProjects = Directory.EnumerateFiles(
@@ -82,7 +82,7 @@ namespace NetWorthTracker.Architecture.Tests
         }
 
         [Fact]
-        public void Business_project_has_no_ui_maui_ef_or_concrete_persistence_dependencies()
+        public void Business_rules_do_not_depend_on_the_user_interface_or_database_implementation()
         {
             var projectPath = Path.Combine(
                 FindRepositoryRoot(),
@@ -106,7 +106,7 @@ namespace NetWorthTracker.Architecture.Tests
 
         [Theory]
         [MemberData(nameof(FeatureModules))]
-        public void Business_modules_cannot_reference_other_modules_internals_or_persistence(string module)
+        public void Business_modules_cannot_use_internal_code_or_storage_interfaces_from_other_modules(string module)
         {
             CreateModuleBoundaryRule(
                     module,
@@ -117,7 +117,7 @@ namespace NetWorthTracker.Architecture.Tests
         }
 
         [Fact]
-        public void Another_modules_public_api_can_be_referenced()
+        public void Modules_can_use_the_public_api_of_another_module()
         {
             var rule = CreateFixtureBoundaryRule(nameof(AccountApiConsumer));
 
@@ -125,7 +125,7 @@ namespace NetWorthTracker.Architecture.Tests
         }
 
         [Fact]
-        public void Same_module_dependencies_are_allowed()
+        public void Code_can_use_other_code_in_the_same_module()
         {
             var sourceTypes = Types()
                 .That()
@@ -143,7 +143,7 @@ namespace NetWorthTracker.Architecture.Tests
         }
 
         [Fact]
-        public void Another_modules_internal_implementation_cannot_be_referenced()
+        public void Modules_cannot_use_internal_code_from_other_modules()
         {
             var rule = CreateFixtureBoundaryRule(nameof(AccountInternalConsumer));
 
@@ -151,7 +151,7 @@ namespace NetWorthTracker.Architecture.Tests
         }
 
         [Fact]
-        public void Another_modules_persistence_port_cannot_be_referenced()
+        public void Modules_cannot_use_the_data_storage_interface_of_another_module()
         {
             var rule = CreateFixtureBoundaryRule(nameof(AccountPersistenceConsumer));
 
@@ -159,7 +159,7 @@ namespace NetWorthTracker.Architecture.Tests
         }
 
         [Fact]
-        public void Method_body_references_to_another_modules_internal_implementation_are_rejected()
+        public void Methods_cannot_use_internal_code_from_another_module()
         {
             var rule = CreateFixtureBoundaryRule(nameof(MethodBodyAccountInternalConsumer));
 

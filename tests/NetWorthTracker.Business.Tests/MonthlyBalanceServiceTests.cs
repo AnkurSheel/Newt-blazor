@@ -19,7 +19,7 @@ public sealed class MonthlyBalanceServiceTests
     }
 
     [Fact]
-    public async Task New_balance_is_saved_at_month_start_for_active_account_without_existing_balance()
+    public async Task New_balance_for_an_active_account_is_dated_the_first_day_of_the_month()
     {
         var accountId = 12;
         var balanceDate = new DateOnly(2026, 6, 15);
@@ -42,7 +42,7 @@ public sealed class MonthlyBalanceServiceTests
     }
 
     [Fact]
-    public async Task Balance_is_rejected_without_saving_when_account_is_not_active()
+    public async Task Balance_is_rejected_when_the_account_is_inactive_for_the_selected_month()
     {
         var accountId = 12;
         var monthStart = new DateOnly(2026, 6, 1);
@@ -60,7 +60,7 @@ public sealed class MonthlyBalanceServiceTests
     }
 
     [Fact]
-    public async Task Duplicate_failure_is_returned_without_saving_when_balance_already_exists()
+    public async Task A_second_balance_is_rejected_even_when_the_recorded_balance_is_zero()
     {
         var accountId = 12;
         var monthStart = new DateOnly(2026, 6, 1);
@@ -79,7 +79,7 @@ public sealed class MonthlyBalanceServiceTests
     }
 
     [Fact]
-    public async Task Duplicate_failure_is_returned_when_duplicate_occurs_during_balance_save()
+    public async Task Saving_fails_with_a_duplicate_balance_error_if_the_monthly_balance_already_exists_at_save_time()
     {
         var accountId = 12;
         var monthStart = new DateOnly(2026, 6, 1);

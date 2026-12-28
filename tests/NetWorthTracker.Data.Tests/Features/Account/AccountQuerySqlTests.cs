@@ -25,7 +25,7 @@ public sealed class AccountQuerySqlTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Account_list_query_generates_expected_sql_with_correlated_balance_subquery()
+    public async Task Account_list_query_includes_each_account_with_its_balance_for_the_selected_month()
     {
         await _repository.GetAllAsync(new DateOnly(2026, 1, 1));
 
@@ -33,7 +33,7 @@ public sealed class AccountQuerySqlTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Account_details_query_generates_expected_sql_with_account_and_balance_filters()
+    public async Task Account_query_finds_the_requested_account_and_its_monthly_balance_by_id()
     {
         await _repository.GetByIdAsync(42, new DateOnly(2026, 1, 1));
 

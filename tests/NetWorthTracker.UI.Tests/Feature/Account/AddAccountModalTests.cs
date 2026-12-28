@@ -19,46 +19,36 @@ public sealed class AddAccountModalTests : BunitContext
 
     public AddAccountModalTests()
     {
-        ServiceRegistry.ConfigureServices(Services);
-        Services.AddSingleton(_accountServiceMock.Object);
-        SetRendererInfo(new RendererInfo("WebView", true));
-        JSInterop.Mode = JSRuntimeMode.Loose;
+        this.ConfigureServices(services =>
+        {
+            services.AddSingleton(_accountServiceMock.Object);
+        });
     }
 
     [Fact]
-    public async Task Date_error_is_shown_by_date_fields_when_closing_month_is_invalid()
+    public async Task Date_error_is_shown_when_an_account_closes_in_its_opening_month()
     {
-        SetupAccountServiceError("Checking", AccountErrors.InvalidDates);
+        var month = new DateOnly(2026, 4, 1);
+        _accountServiceMock.Setup(service => service.AddAccountAsync(It.IsAny<AccountCreateDTO>()))
+            .ReturnsAsync(Result.Success());
+        _accountServiceMock.Setup(service => service.AddAccountAsync(
+                It.Is<AccountCreateDTO>(account
+                    => account.Name == "Checking" && account.OpenDate == month && account.ClosedDate == month)))
+            .ReturnsAsync(Result.Failure(AccountErrors.InvalidDates));
         IRenderedComponent<AddAccountModal> modal = RenderModal();
-        await GetAccountNameInput(modal, "Checking");
+        await EnterAccountNameAsync(modal, "Checking");
+        await PickerInteraction.ChangeMonthAsync(modal, "Open Date", month);
+        await modal.GetByRole("checkbox")
+            .ChangeAsync(new ChangeEventArgs { Value = true });
+        await PickerInteraction.ChangeMonthAsync(modal, "Closed Date", month);
 
         await PressSaveButton(modal);
 
-        var dateSection = modal.Find("input[type='checkbox']").Closest("div");
-        Assert.Contains(AccountErrors.InvalidDates.Message, dateSection!.TextContent);
+        Assert.Single(modal.GetAllByRole("alert", AccountErrors.InvalidDates.Message));
     }
 
     [Fact]
-    public async Task Duplicate_name_error_is_shown_and_dialog_stays_open()
-    {
-        SetupAccountServiceError("Checking", AccountErrors.DuplicateName);
-
-        var saved = false;
-        var closed = false;
-        IRenderedComponent<AddAccountModal> modal = RenderModal(() => saved = true, visible => closed = !visible);
-
-        await GetAccountNameInput(modal, "Checking");
-        await PressSaveButton(modal);
-
-        var error = modal.GetByText(AccountErrors.DuplicateName.Message);
-        Assert.Multiple(
-            () => Assert.Equal("alert", error.GetAttribute("role")),
-            () => Assert.False(saved),
-            () => Assert.False(closed));
-    }
-
-    [Fact]
-    public async Task Blank_name_error_is_shown_and_dialog_stays_open()
+    public async Task Account_dialog_stays_open_with_an_error_when_the_name_is_blank()
     {
         SetupAccountServiceError(string.Empty, AccountErrors.InvalidName);
 
@@ -76,32 +66,67 @@ public sealed class AddAccountModalTests : BunitContext
     }
 
     [Fact]
-    public async Task Account_is_saved_after_duplicate_name_is_corrected()
+    public async Task Duplicate_name_error_keeps_the_account_dialog_open()
     {
-        // Arrange the dialog after a duplicate-name response, then correct the input.
         SetupAccountServiceError("Checking", AccountErrors.DuplicateName);
-
-        SetupAccountServiceSuccess("Savings");
-
         var saved = false;
         var closed = false;
         IRenderedComponent<AddAccountModal> modal = RenderModal(() => saved = true, visible => closed = !visible);
+        await EnterAccountNameAsync(modal, "Checking");
 
-        await GetAccountNameInput(modal, "Checking");
-        await PressSaveButton(modal);
-        await GetAccountNameInput(modal, "Savings");
-
-        // Act
         await PressSaveButton(modal);
 
-        // Assert
+        Assert.Multiple(
+            () => Assert.Single(modal.GetAllByRole("alert", AccountErrors.DuplicateName.Message)),
+            () => Assert.False(saved),
+            () => Assert.False(closed));
+    }
+
+    [Fact]
+    public async Task Account_is_saved_after_duplicate_name_is_corrected()
+    {
+        SetupAccountServiceError("Checking", AccountErrors.DuplicateName);
+        var openMonth = new DateOnly(2026, 4, 1);
+        _accountServiceMock.Setup(service => service.AddAccountAsync(
+                It.Is<AccountCreateDTO>(account
+                    => account.Name == "Savings"
+                       && account.Type == AccountType.ASSET
+                       && account.OpenDate == openMonth
+                       && account.ClosedDate == null)))
+            .ReturnsAsync(Result.Success());
+        var saved = false;
+        var closed = false;
+        IRenderedComponent<AddAccountModal> modal = RenderModal(() => saved = true, visible => closed = !visible);
+        await EnterAccountNameAsync(modal, "Checking");
+        await PickerInteraction.ChangeMonthAsync(modal, "Open Date", openMonth);
+        await PressSaveButton(modal);
+        await EnterAccountNameAsync(modal, "Savings");
+
+        await PressSaveButton(modal);
+
         Assert.Multiple(
             () => Assert.True(saved),
             () => Assert.True(closed));
     }
 
     [Fact]
-    public async Task Repeat_submission_is_disabled_while_account_save_is_pending()
+    public async Task Opening_date_defaults_to_the_current_local_month()
+    {
+        _accountServiceMock.Setup(service => service.AddAccountAsync(It.IsAny<AccountCreateDTO>()))
+            .ReturnsAsync(Result.Success());
+        IRenderedComponent<AddAccountModal> modal = RenderModal();
+        await EnterAccountNameAsync(modal, "Savings");
+
+        await PressSaveButton(modal);
+
+        _accountServiceMock.Verify(
+            service => service.AddAccountAsync(
+                It.Is<AccountCreateDTO>(account => account.OpenDate.Year == 2026 && account.OpenDate.Month == 6)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Save_button_is_disabled_while_an_account_is_being_saved()
     {
         // Arrange
         var completion = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -109,7 +134,7 @@ public sealed class AddAccountModalTests : BunitContext
             .Returns(completion.Task);
 
         IRenderedComponent<AddAccountModal> modal = RenderModal();
-        await GetAccountNameInput(modal, "Savings");
+        await EnterAccountNameAsync(modal, "Savings");
 
         var save = PressSaveButton(modal);
 
@@ -126,7 +151,7 @@ public sealed class AddAccountModalTests : BunitContext
         }
     }
 
-    private static Task GetAccountNameInput(IRenderedComponent<AddAccountModal> modal, object? accountName)
+    private static Task EnterAccountNameAsync(IRenderedComponent<AddAccountModal> modal, object? accountName)
     {
         return modal.GetByLabelText("Account Name")
             .ChangeAsync(new ChangeEventArgs { Value = accountName });
@@ -156,12 +181,6 @@ public sealed class AddAccountModalTests : BunitContext
     {
         _accountServiceMock.Setup(s => s.AddAccountAsync(It.Is<AccountCreateDTO>(dto => dto.Name == accountName)))
             .ReturnsAsync(Result.Failure(error));
-    }
-
-    private void SetupAccountServiceSuccess(string accountName)
-    {
-        _accountServiceMock.Setup(s => s.AddAccountAsync(It.Is<AccountCreateDTO>(dto => dto.Name == accountName)))
-            .ReturnsAsync(Result.Success);
     }
 
     private static Task PressSaveButton(IRenderedComponent<AddAccountModal> modal)

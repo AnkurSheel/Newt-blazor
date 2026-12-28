@@ -18,12 +18,12 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Monthly_changes_are_calculated_from_current_and_previous_summaries()
+    public async Task Monthly_changes_compare_the_selected_month_with_the_previous_month()
     {
         var selectedDate = new DateOnly(2026, 4, 1);
         var previousDate = selectedDate.AddMonths(-1);
         _financialSummaryRepository.Setup(value => value.GetMonthlySummaryAsync(selectedDate))
-            .ReturnsAsync(new MonthlySummaryDTO(selectedDate, 1200m, 300m));
+            .ReturnsAsync(new MonthlySummaryDTO(selectedDate, 1200m, 500m));
         _financialSummaryRepository.Setup(value => value.GetMonthlySummaryAsync(previousDate))
             .ReturnsAsync(new MonthlySummaryDTO(previousDate, 1000m, 250m));
 
@@ -33,10 +33,10 @@ public sealed class FinancialSummaryServiceTests
             () => Assert.Equal(selectedDate, result.SelectedDate),
             () => Assert.Equal(200m, result.AbsoluteAssetChange),
             () => Assert.Equal(0.2f, result.AssetPercentChange),
-            () => Assert.Equal(50m, result.AbsoluteLiabilityChange),
-            () => Assert.Equal(0.2f, result.LiabilityPercentChange),
-            () => Assert.Equal(150m, result.AbsoluteNetWorthChange),
-            () => Assert.Equal(0.2f, result.NetWorthPercentChange));
+            () => Assert.Equal(250m, result.AbsoluteLiabilityChange),
+            () => Assert.Equal(1f, result.LiabilityPercentChange),
+            () => Assert.Equal(-50m, result.AbsoluteNetWorthChange),
+            () => Assert.Equal(-1f / 15f, result.NetWorthPercentChange));
     }
 
     [Fact]
@@ -61,6 +61,79 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
+    public async Task Monthly_changes_are_unavailable_when_the_current_month_has_no_summary()
+    {
+        var selectedDate = new DateOnly(2026, 4, 1);
+        var previousDate = new DateOnly(2026, 3, 1);
+        _financialSummaryRepository.Setup(repository => repository.GetMonthlySummaryAsync(previousDate))
+            .ReturnsAsync(new MonthlySummaryDTO(previousDate, 1000m, 250m));
+
+        var result = await _financialSummaryService.GetMonthlyNetworthChangeAsync(selectedDate);
+
+        Assert.Multiple(
+            () => Assert.Equal(selectedDate, result.SelectedDate),
+            () => Assert.Null(result.AbsoluteAssetChange),
+            () => Assert.Null(result.AssetPercentChange),
+            () => Assert.Null(result.AbsoluteLiabilityChange),
+            () => Assert.Null(result.LiabilityPercentChange),
+            () => Assert.Null(result.AbsoluteNetWorthChange),
+            () => Assert.Null(result.NetWorthPercentChange));
+    }
+
+    [Fact]
+    public void Asset_change_is_negative_when_assets_decrease()
+    {
+        var changes = new MonthlyNetworthChangeDTO(
+            new DateOnly(2026, 6, 1),
+            -50,
+            null,
+            20,
+            null,
+            30,
+            null);
+
+        var result = _financialSummaryService.GetChangeDirection(SummaryType.ASSET, changes);
+
+        Assert.Equal(ChangeDirection.Negative, result);
+    }
+
+    [Fact]
+    public void A_decrease_in_debt_counts_as_a_positive_change()
+    {
+        var changes = new MonthlyNetworthChangeDTO(
+            new DateOnly(2026, 6, 1),
+            20,
+            null,
+            -50,
+            null,
+            70,
+            null);
+
+        var result = _financialSummaryService.GetChangeDirection(SummaryType.LIABILITY, changes);
+
+        Assert.Equal(ChangeDirection.Positive, result);
+    }
+
+    [Fact]
+    public async Task January_is_compared_with_december_of_the_previous_year()
+    {
+        var december = new DateOnly(2025, 12, 1);
+        var january = new DateOnly(2026, 1, 1);
+        _financialSummaryRepository.Setup(repository => repository.GetMonthlySummariesAsync(january))
+            .ReturnsAsync(
+            [
+                new MonthlySummaryDTO(december, 120m, 20m),
+                new MonthlySummaryDTO(january, 135m, 10m)
+            ]);
+
+        IReadOnlyList<TrendDTO> trends = await _financialSummaryService.GetMonthlyTrendsAsync(january);
+
+        Assert.Multiple(
+            () => Assert.Equal(25m, trends[1].AbsoluteNetWorthChange),
+            () => Assert.Equal(0.25f, trends[1].NetWorthPercentChange));
+    }
+
+    [Fact]
     public void Asset_change_is_positive_when_assets_increase()
     {
         var changes = new MonthlyNetworthChangeDTO(
@@ -78,7 +151,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public void Liability_change_is_negative_when_liabilities_increase()
+    public void An_increase_in_debt_counts_as_a_negative_change()
     {
         var changes = new MonthlyNetworthChangeDTO(
             new DateOnly(2026, 6, 1),
@@ -129,7 +202,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public void Liability_change_is_unavailable_when_the_change_is_missing()
+    public void Debt_trend_is_unavailable_when_the_change_in_debt_is_unknown()
     {
         var changes = new MonthlyNetworthChangeDTO(
             new DateOnly(2026, 6, 1),
@@ -163,7 +236,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task First_monthly_trend_observation_has_no_comparison()
+    public async Task The_first_recorded_month_has_no_previous_month_to_compare_with()
     {
         var selectedDate = new DateOnly(2026, 3, 1);
         _financialSummaryRepository.Setup(value => value.GetMonthlySummariesAsync(selectedDate))
@@ -179,7 +252,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Monthly_trend_does_not_compare_across_a_missing_month()
+    public async Task Monthly_changes_are_unavailable_when_the_previous_month_is_missing()
     {
         var january = new DateOnly(2026, 1, 1);
         var march = new DateOnly(2026, 3, 1);
@@ -205,7 +278,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Yearly_trend_does_not_compare_across_a_missing_year()
+    public async Task Yearly_changes_are_unavailable_when_the_previous_year_is_missing()
     {
         var december2024 = new DateOnly(2024, 12, 1);
         var june2026 = new DateOnly(2026, 6, 1);
@@ -231,7 +304,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Monthly_increase_from_zero_shows_the_dollar_change_and_unavailable_percentage()
+    public async Task A_rise_in_net_worth_from_zero_shows_a_dollar_gain_without_a_percentage()
     {
         var previousDate = new DateOnly(2026, 2, 1);
         var selectedDate = new DateOnly(2026, 3, 1);
@@ -248,7 +321,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Improvement_with_a_negative_starting_net_worth_has_no_percentage()
+    public async Task Percentage_change_is_unavailable_when_net_worth_improves_but_stays_negative()
     {
         var previousDate = new DateOnly(2026, 2, 1);
         var selectedDate = new DateOnly(2026, 3, 1);
@@ -282,7 +355,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Unchanged_zero_net_worth_has_zero_change_and_unavailable_percentage()
+    public async Task Net_worth_staying_at_zero_shows_no_dollar_change_and_no_percentage()
     {
         var previousDate = new DateOnly(2026, 2, 1);
         var selectedDate = new DateOnly(2026, 3, 1);
@@ -299,7 +372,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Crossing_from_positive_to_negative_has_signed_change_and_unavailable_percentage()
+    public async Task A_drop_from_positive_to_negative_net_worth_shows_a_dollar_loss_without_a_percentage()
     {
         var previousDate = new DateOnly(2026, 2, 1);
         var selectedDate = new DateOnly(2026, 3, 1);
@@ -316,7 +389,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Large_change_after_crossing_zero_keeps_its_actual_percentage()
+    public async Task Percentage_growth_returns_the_month_after_net_worth_becomes_positive()
     {
         var january = new DateOnly(2026, 1, 1);
         var february = new DateOnly(2026, 2, 1);
@@ -339,7 +412,7 @@ public sealed class FinancialSummaryServiceTests
     }
 
     [Fact]
-    public async Task Yearly_net_worth_changes_are_returned_in_order()
+    public async Task Yearly_net_worth_changes_are_listed_from_earliest_to_latest()
     {
         var firstDate = new DateOnly(2024, 12, 1);
         var secondDate = new DateOnly(2025, 12, 1);

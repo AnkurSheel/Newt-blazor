@@ -9,7 +9,7 @@
 </PageHeader>
 <div class="p-4 sm:p-8 space-y-6">
     <AppErrorBoundary>
-        <FinancialSummaryContainer/>
+        <FinancialSummaryContainer @key="_summaryVersion"/>
     </AppErrorBoundary>
     @if (!Accounts.Any())
     {

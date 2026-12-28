@@ -8,6 +8,7 @@ public partial class MonthlyCheckIn
 {
     private IReadOnlyList<AccountResponseDTO> _eligibleAccounts = new List<AccountResponseDTO>();
 
+    private int _summaryVersion;
     private bool _isTransactionModalOpen;
 
     private AccountResponseDTO? _selectedAccountForTransaction;
@@ -30,6 +31,7 @@ public partial class MonthlyCheckIn
 
     private async Task Refresh()
     {
+        _summaryVersion++;
         await LoadAccountsAsync();
     }
 

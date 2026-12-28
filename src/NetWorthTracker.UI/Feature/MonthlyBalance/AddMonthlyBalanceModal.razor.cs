@@ -6,6 +6,9 @@ namespace NetWorthTracker.UI.Feature.MonthlyBalance;
 
 public partial class AddMonthlyBalanceModal
 {
+    [Inject]
+    private TimeProvider Clock { get; set; } = null!;
+
     private decimal _balance;
     private DateOnly? _transactionDate;
     private string? _errorMessage;
@@ -29,12 +32,11 @@ public partial class AddMonthlyBalanceModal
     [Parameter]
     public EventCallback OnTransactionSaved { get; set; }
 
-    private string MaxMonth => DateTime.Now.ToString("yyyy-MM");
-
     protected override void OnParametersSet()
     {
         _balance = StartingBalance;
-        _transactionDate = DateOnly.FromDateTime(new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1));
+        var now = Clock.GetLocalNow();
+        _transactionDate = new DateOnly(now.Year, now.Month, 1);
     }
 
     private async Task CopyBalanceFromLastMonthAsync()
@@ -47,21 +49,6 @@ public partial class AddMonthlyBalanceModal
         var lastMonthDate = _transactionDate.Value.AddMonths(-1);
         var lastMonthBalance = await MonthlyBalanceService.GetBalanceByDateAsync(AccountId, lastMonthDate);
         _balance = lastMonthBalance ?? 0.0m;
-    }
-
-    private void OnMonthChanged(ChangeEventArgs e)
-    {
-        if (DateTime.TryParse(e.Value + "-01", out var newDate))
-        {
-            // Restrict future month selection
-            var maxAllowedDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
-            if (newDate > maxAllowedDate)
-            {
-                newDate = maxAllowedDate;
-            }
-
-            _transactionDate = DateOnly.FromDateTime(newDate);
-        }
     }
 
     private void ClearError()
