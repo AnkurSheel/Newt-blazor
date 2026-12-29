@@ -10,7 +10,7 @@
                 class="inline-flex p-1 bg-background-panel rounded-xl border border-outline/80 text-xs font-medium shadow-inner">
                 @foreach (var status in Filters)
                 {
-                    <button @onclick="() => SelectFilterAsync(status)"
+                    <button @onclick="() => SelectFilter(status)"
                             aria-pressed="@(_filterStatus == status ? "true" : "false")"
                             type="button"
                             class="px-3.5 py-1.5 rounded-lg transition-all duration-150 font-medium aria-pressed:font-semibold aria-pressed:underline @GetFilterClass(status)">
@@ -21,7 +21,7 @@
 
             <span
                 class="text-xs font-medium text-foreground-muted bg-background-page/80 px-2.5 py-1 rounded-full border border-outline/80">
-                @_accounts.Count accounts
+                @_filteredAccounts.Count accounts
             </span>
         </div>
 
@@ -36,7 +36,7 @@
 
     <!-- Grid Container -->
     <div class="w-full overflow-x-auto rounded-xl border border-outline shadow-2xl bg-background-panel">
-        <SfGrid @key="_filterStatus" DataSource="@_accounts" TValue="AccountResponseDTO" AllowPaging="true"
+        <SfGrid @key="_filterStatus" DataSource="@_filteredAccounts" TValue="AccountResponseDTO" AllowPaging="true"
                 AllowSorting="true"
                 Width="100%">
             <GridPageSettings PageSize="10" PageSizes="true"></GridPageSettings>
@@ -83,5 +83,5 @@
             </GridColumns>
         </SfGrid>
     </div>
-    <AddAccountModal @bind-IsVisible="@_isOpen" OnAccountSaved="Refresh"/>
+    <AddAccountModal @bind-IsVisible="@_isOpen" OnAccountSaved="LoadAccountsAsync"/>
 </div>

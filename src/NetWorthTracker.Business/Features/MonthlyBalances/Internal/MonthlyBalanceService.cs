@@ -22,11 +22,8 @@ internal sealed class MonthlyBalanceService : IMonthlyBalanceService
             monthlyBalanceCreateDto.BalanceDate.Year,
             monthlyBalanceCreateDto.BalanceDate.Month,
             1);
-        var isAccountActive = await _accountService.IsAccountActive(
-            monthlyBalanceCreateDto.AccountId,
-            monthDate);
-
-        if (!isAccountActive)
+        var account = await _accountService.GetAccountByIdAsync(monthlyBalanceCreateDto.AccountId);
+        if (account == null || !account.IsOpenOn(monthDate))
         {
             return Result.Failure(MonthlyBalanceErrors.AccountNotEligible);
         }
@@ -56,14 +53,36 @@ internal sealed class MonthlyBalanceService : IMonthlyBalanceService
         }
     }
 
-    public async Task<decimal?> GetBalanceByDateAsync(int accountId, DateOnly monthDate)
+    public async Task<IReadOnlyList<MonthlyCheckinResponseDTO>> GetMonthlyBalancesForMonthAsync(DateOnly monthDate)
     {
-        return await _repository.GetBalanceByDateAsync(accountId, monthDate);
+        IReadOnlyList<AccountResponseDTO> accounts = await _accountService.GetAccountsAsync();
+        List<AccountResponseDTO> activeAccounts = accounts.Where(account => account.IsOpenOn(monthDate))
+            .ToList();
+
+        if (activeAccounts.Count == 0)
+        {
+            return [];
+        }
+
+        IReadOnlyList<MonthlyBalanceRow> rows = await _repository.GetBalancesForMonthAsync(monthDate);
+        Dictionary<int, decimal> balances = rows.ToDictionary(row => row.AccountId, row => row.Amount);
+
+        return activeAccounts.Select(account => new MonthlyCheckinResponseDTO(
+                account.Id,
+                account.Name,
+                account.Type,
+                balances.TryGetValue(account.Id, out var amount) ? amount : null))
+            .ToList();
+    }
+
+    public async Task<decimal?> GetBalanceForMonthAsync(int accountId, DateOnly monthDate)
+    {
+        return await _repository.GetBalanceForMonthAsync(accountId, monthDate);
     }
 
     private async Task<bool> DoesMonthlyBalanceAlreadyExist(int accountId, DateOnly selectedDate)
     {
-        var monthlyBalance = await GetBalanceByDateAsync(accountId, selectedDate);
+        var monthlyBalance = await GetBalanceForMonthAsync(accountId, selectedDate);
 
         return monthlyBalance != null;
     }

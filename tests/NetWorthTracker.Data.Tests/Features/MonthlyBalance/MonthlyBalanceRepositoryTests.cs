@@ -28,6 +28,24 @@ public sealed class MonthlyBalanceRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Only_balances_from_the_requested_month_are_returned_with_their_account_ids()
+    {
+        var month = new DateOnly(2026, 3, 1);
+        var checking = await AccountTestHelpers.AddAccount(_database);
+        var savings = await AccountTestHelpers.AddAccount(_database, "Savings");
+        var other = await AccountTestHelpers.AddAccount(_database, "Other");
+        await AddMonthlyBalance(savings, month, 0m);
+        await AddMonthlyBalance(checking, month, 123.45m);
+        await AddMonthlyBalance(other, month.AddMonths(-1), 50m);
+
+        IReadOnlyList<MonthlyBalanceRow> balances = await _repository.GetBalancesForMonthAsync(month);
+
+        Assert.Equal(2, balances.Count);
+        Assert.Contains(new MonthlyBalanceRow(checking, 123.45m), balances);
+        Assert.Contains(new MonthlyBalanceRow(savings, 0m), balances);
+    }
+
+    [Fact]
     public async Task A_balance_entered_mid_month_is_saved_for_the_first_day_of_that_month()
     {
         var accountId = await AccountTestHelpers.AddAccount(_database);
@@ -54,7 +72,7 @@ public sealed class MonthlyBalanceRepositoryTests : IAsyncLifetime
         await AddMonthlyBalance(accountId, targetDate.AddMonths(-1), 50m);
         await AddMonthlyBalance(accountId, targetDate, 3200.00m);
 
-        var result = await _repository.GetBalanceByDateAsync(accountId, targetDate);
+        var result = await _repository.GetBalanceForMonthAsync(accountId, targetDate);
 
         Assert.Equal(3200.00m, result);
     }
@@ -68,7 +86,7 @@ public sealed class MonthlyBalanceRepositoryTests : IAsyncLifetime
         await AddMonthlyBalance(otherAccountId, queryDate, 20m);
         await AddMonthlyBalance(accountId, queryDate.AddMonths(-1), 50m);
 
-        var result = await _repository.GetBalanceByDateAsync(accountId, queryDate);
+        var result = await _repository.GetBalanceForMonthAsync(accountId, queryDate);
 
         Assert.Null(result);
     }

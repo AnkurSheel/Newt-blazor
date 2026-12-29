@@ -1,24 +1,22 @@
 ﻿using Microsoft.AspNetCore.Components;
 
-using NetWorthTracker.Business.Features.Accounts.Api;
+using NetWorthTracker.Business.Features.MonthlyBalances.Api;
 
 namespace NetWorthTracker.UI.Feature.MonthlyBalance;
 
 public partial class MonthlyCheckIn
 {
-    private IReadOnlyList<AccountResponseDTO> _eligibleAccounts = new List<AccountResponseDTO>();
-
     private int _summaryVersion;
     private bool _isBalanceModalOpen;
 
-    private AccountResponseDTO? _selectedAccountForBalance;
+    private MonthlyCheckinResponseDTO? _selectedAccountForBalance;
 
     [CascadingParameter]
     public DateOnly SelectedDate { get; set; }
 
-    private IEnumerable<AccountResponseDTO> Accounts => _eligibleAccounts;
+    private IReadOnlyList<MonthlyCheckinResponseDTO> _monthlyBalances = [];
 
-    private void OpenAddBalanceModal(AccountResponseDTO account)
+    private void OpenAddBalanceModal(MonthlyCheckinResponseDTO account)
     {
         if (account.BalanceOnDate.HasValue)
         {
@@ -32,16 +30,22 @@ public partial class MonthlyCheckIn
     private async Task Refresh()
     {
         _summaryVersion++;
-        await LoadAccountsAsync();
+        await LoadMonthlyBalancesAsync();
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        await LoadAccountsAsync();
+        await LoadMonthlyBalancesAsync();
     }
 
-    private async Task LoadAccountsAsync()
+    private async Task LoadMonthlyBalancesAsync()
     {
-        _eligibleAccounts = await AccountService.GetActiveAccountsAsync(SelectedDate);
+        var month = SelectedDate;
+        IReadOnlyList<MonthlyCheckinResponseDTO> monthlyBalances =
+            await MonthlyBalanceService.GetMonthlyBalancesForMonthAsync(month);
+        if (month == SelectedDate)
+        {
+            _monthlyBalances = monthlyBalances;
+        }
     }
 }

@@ -47,7 +47,7 @@ public partial class AddMonthlyBalanceModal
         }
 
         var lastMonthDate = _balanceMonth.Value.AddMonths(-1);
-        var lastMonthBalance = await MonthlyBalanceService.GetBalanceByDateAsync(AccountId, lastMonthDate);
+        var lastMonthBalance = await MonthlyBalanceService.GetBalanceForMonthAsync(AccountId, lastMonthDate);
         _balance = lastMonthBalance ?? 0.0m;
     }
 

@@ -9,7 +9,6 @@ public static class AccountTestHelpers
         string name = "Test Account",
         DateOnly? openDate = null,
         DateOnly? closedDate = null,
-        decimal? balanceOnDate = null,
         AccountType type = AccountType.ASSET
     )
     {
@@ -19,8 +18,7 @@ public static class AccountTestHelpers
             Name = name,
             Type = type,
             OpenDate = openDate ?? new DateOnly(2026, 1, 1),
-            ClosedDate = closedDate,
-            BalanceOnDate = balanceOnDate
+            ClosedDate = closedDate
         };
     }
 }

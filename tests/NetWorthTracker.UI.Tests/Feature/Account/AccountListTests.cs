@@ -25,64 +25,80 @@ public sealed class AccountListTests : BunitContext
 
     public AccountListTests()
     {
-        var zone = TimeZoneInfo.CreateCustomTimeZone("Test", TimeSpan.FromHours(2), "Test", "Test");
-        var clock = new FixedClock(
-            new DateTimeOffset(
-                2026,
-                5,
-                31,
-                23,
-                0,
-                0,
-                TimeSpan.Zero),
-            zone);
-        _accounts.Setup(service => service.GetActiveAccountsAsync(June))
-            .ReturnsAsync([AccountTestHelpers.CreateAccountResponseDto(name: "Active account")]);
-
         this.ConfigureServices(services =>
         {
             services.AddSingleton(_accounts.Object);
-            services.AddSingleton<TimeProvider>(clock);
         });
     }
 
     [Fact]
-    public async Task Closed_accounts_use_the_new_local_month_even_when_it_is_still_last_month_in_utc()
+    public void Active_filter_includes_future_openings_and_excludes_future_closures()
     {
-        _accounts.Setup(service => service.GetClosedAccountsAsync(June))
-            .ReturnsAsync([AccountTestHelpers.CreateAccountResponseDto(name: "June closure", closedDate: June)]);
-        _accounts.Setup(service => service.GetClosedAccountsAsync(June.AddMonths(-1)))
+        _accounts.Setup(service => service.GetAccountsAsync())
             .ReturnsAsync(
-                [AccountTestHelpers.CreateAccountResponseDto(name: "May closure", closedDate: June.AddMonths(-1))]);
+            [
+                AccountTestHelpers.CreateAccountResponseDto(1, "Future opening", new DateOnly(2099, 1, 1)),
+                AccountTestHelpers.CreateAccountResponseDto(2, "Future closure", closedDate: new DateOnly(2099, 1, 1))
+            ]);
+
+        IRenderedComponent<Routes> page = OpenAccounts();
+
+        Assert.Contains(
+            "Future opening",
+            Assert.Single(AccountRows(page))
+                .TextContent);
+    }
+
+    [Fact]
+    public async Task Closed_filter_includes_past_and_future_closures_and_excludes_open_accounts()
+    {
+        _accounts.Setup(service => service.GetAccountsAsync())
+            .ReturnsAsync(
+            [
+                AccountTestHelpers.CreateAccountResponseDto(1, "Open"),
+                AccountTestHelpers.CreateAccountResponseDto(2, "Past closure", closedDate: June.AddMonths(-1)),
+                AccountTestHelpers.CreateAccountResponseDto(3, "Future closure", closedDate: new DateOnly(2099, 1, 1))
+            ]);
         IRenderedComponent<Routes> page = OpenAccounts();
 
         await page.GetByRole("button", "Closed")
             .ClickAsync();
 
-        await page.WaitForAssertionAsync(() =>
-        {
-            var row = Assert.Single(AccountRows(page));
-            Assert.Contains("June closure", row.TextContent);
-        });
+        Assert.Collection(
+            AccountRows(page),
+            row => Assert.Contains("Past closure", row.TextContent),
+            row => Assert.Contains("Future closure", row.TextContent));
     }
 
     [Fact]
-    public async Task Accounts_that_open_in_the_future_appear_in_the_all_accounts_view()
+    public async Task Returning_to_active_shows_the_open_account_without_reloading()
     {
-        _accounts.Setup(service => service.GetAccountsAsync(June))
-            .ReturnsAsync([AccountTestHelpers.CreateAccountResponseDto(3, "Future account", June.AddMonths(1))]);
+        _accounts.Setup(service => service.GetAccountsAsync())
+            .ReturnsAsync(
+            [
+                AccountTestHelpers.CreateAccountResponseDto(1, "Open"),
+                AccountTestHelpers.CreateAccountResponseDto(2, "Closed", closedDate: June)
+            ]);
         IRenderedComponent<Routes> page = OpenAccounts();
 
+        await page.GetByRole("button", "Closed")
+            .ClickAsync();
         await page.GetByRole("button", "All")
             .ClickAsync();
+        await page.GetByRole("button", "Active")
+            .ClickAsync();
 
-        await page.WaitForAssertionAsync(() => Assert.NotNull(AccountRow(page, "Future account")));
+        Assert.Contains(
+            "Open",
+            Assert.Single(AccountRows(page))
+                .TextContent);
+        _accounts.Verify(service => service.GetAccountsAsync(), Times.Once);
     }
 
     [Fact]
     public async Task Closing_dates_are_shown_only_for_closed_accounts_in_the_all_view()
     {
-        _accounts.Setup(service => service.GetAccountsAsync(June))
+        _accounts.Setup(service => service.GetAccountsAsync())
             .ReturnsAsync(
             [
                 AccountTestHelpers.CreateAccountResponseDto(1, "Open account"),
@@ -104,21 +120,26 @@ public sealed class AccountListTests : BunitContext
     }
 
     [Fact]
-    public async Task New_debt_account_appears_in_the_active_accounts_list_after_saving()
+    public async Task Saving_a_debt_account_refreshes_the_list_and_preserves_the_all_filter()
     {
         var opening = June.AddMonths(-1);
-        var active = new List<AccountResponseDTO>();
-        _accounts.Setup(service => service.GetActiveAccountsAsync(June))
-            .ReturnsAsync(() => active.ToArray());
+        var accounts = new List<AccountResponseDTO>
+        {
+            AccountTestHelpers.CreateAccountResponseDto(2, "Closed savings", closedDate: June)
+        };
+        _accounts.Setup(service => service.GetAccountsAsync())
+            .ReturnsAsync(() => accounts.ToArray());
         _accounts.Setup(service
                 => service.AddAccountAsync(It.Is<AccountCreateDTO>(account => account.OpenDate == opening)))
-            .Callback<AccountCreateDTO>(account => active.Add(
+            .Callback<AccountCreateDTO>(account => accounts.Add(
                 AccountTestHelpers.CreateAccountResponseDto(
                     name: account.Name,
                     openDate: account.OpenDate,
                     type: account.Type)))
             .ReturnsAsync(Result.Success());
         IRenderedComponent<Routes> page = OpenAccounts();
+        await page.GetByRole("button", "All")
+            .ClickAsync();
         await page.GetByRole("button", "Add Account")
             .ClickAsync();
         await page.GetByLabelText("Account Name")
@@ -132,6 +153,7 @@ public sealed class AccountListTests : BunitContext
 
         await page.WaitForAssertionAsync(() =>
         {
+            Assert.NotNull(AccountRow(page, "Closed savings"));
             Assert.Equal("Liability", AccountCell(page, "Mortgage", "Type"));
             Assert.Empty(page.GetAllByRole("button", "Save Account"));
         });

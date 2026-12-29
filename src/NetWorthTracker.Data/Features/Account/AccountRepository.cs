@@ -18,23 +18,22 @@ public class AccountRepository : IAccountRepository
         _dbContextFactory = dbContextFactory;
     }
 
-    public async Task<IReadOnlyList<AccountResponseDTO>> GetAllAsync(DateOnly selectedDate)
+    public async Task<IReadOnlyList<AccountResponseDTO>> GetAllAsync()
     {
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync();
 
-        return await GetAccountResponseQuery(dbContext, dbContext.Accounts.AsNoTracking(), selectedDate)
+        return await GetAccountResponseQuery(dbContext.Accounts.AsNoTracking())
             .OrderBy(account => account.Id)
             .ToListAsync();
     }
 
-    public async Task<AccountResponseDTO?> GetByIdAsync(int accountId, DateOnly selectedDate)
+    public async Task<AccountResponseDTO?> GetByIdAsync(int accountId)
     {
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync();
 
         return await GetAccountResponseQuery(
-                dbContext,
-                dbContext.Accounts.AsNoTracking().Where(account => account.Id == accountId),
-                selectedDate)
+                dbContext.Accounts.AsNoTracking()
+                    .Where(account => account.Id == accountId))
             .FirstOrDefaultAsync();
     }
 
@@ -64,10 +63,7 @@ public class AccountRepository : IAccountRepository
         }
     }
 
-    private static IQueryable<AccountResponseDTO> GetAccountResponseQuery(
-        AppDbContext dbContext,
-        IQueryable<AccountEntity> accounts,
-        DateOnly selectedDate)
+    private static IQueryable<AccountResponseDTO> GetAccountResponseQuery(IQueryable<AccountEntity> accounts)
     {
         return accounts.Select(accountEntity => new AccountResponseDTO
         {
@@ -75,11 +71,7 @@ public class AccountRepository : IAccountRepository
             Name = accountEntity.Name,
             Type = accountEntity.Type,
             OpenDate = accountEntity.OpenDate,
-            ClosedDate = accountEntity.ClosedDate,
-            BalanceOnDate = dbContext.MonthlyBalances.Where(monthlyBalance
-                    => monthlyBalance.AccountId == accountEntity.Id && monthlyBalance.MonthDate == selectedDate)
-                .Select(monthlyBalance => (decimal?)monthlyBalance.Amount)
-                .FirstOrDefault()
+            ClosedDate = accountEntity.ClosedDate
         });
     }
 }

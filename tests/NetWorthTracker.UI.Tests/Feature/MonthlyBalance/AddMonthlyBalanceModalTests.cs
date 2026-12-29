@@ -62,7 +62,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
         double expected
     )
     {
-        _monthlyBalanceService.Setup(service => service.GetBalanceByDateAsync(12, new DateOnly(2025, 12, 1)))
+        _monthlyBalanceService.Setup(service => service.GetBalanceForMonthAsync(12, new DateOnly(2025, 12, 1)))
             .ReturnsAsync(decemberBalance);
         IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal();
         await PickerInteraction.ChangeMonthAsync(modal, "Balance Month", new DateOnly(2026, 1, 1));

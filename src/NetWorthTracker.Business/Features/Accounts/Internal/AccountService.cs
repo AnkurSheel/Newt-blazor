@@ -13,25 +13,9 @@ internal sealed class AccountService : IAccountService
         _repository = repository;
     }
 
-    public async Task<IReadOnlyList<AccountResponseDTO>> GetAccountsAsync(DateOnly selectedDate)
+    public async Task<IReadOnlyList<AccountResponseDTO>> GetAccountsAsync()
     {
-        return await _repository.GetAllAsync(selectedDate);
-    }
-
-    public async Task<IReadOnlyList<AccountResponseDTO>> GetActiveAccountsAsync(DateOnly selectedDate)
-    {
-        IReadOnlyList<AccountResponseDTO> accounts = await _repository.GetAllAsync(selectedDate);
-
-        return accounts.Where(account => account.IsActive(selectedDate))
-            .ToList();
-    }
-
-    public async Task<IReadOnlyList<AccountResponseDTO>> GetClosedAccountsAsync(DateOnly selectedDate)
-    {
-        IReadOnlyList<AccountResponseDTO> accounts = await _repository.GetAllAsync(selectedDate);
-
-        return accounts.Where(account => account.IsClosedOn(selectedDate))
-            .ToArray();
+        return await _repository.GetAllAsync();
     }
 
     public async Task<Result> AddAccountAsync(AccountCreateDTO account)
@@ -54,11 +38,9 @@ internal sealed class AccountService : IAccountService
         }
     }
 
-    public async Task<bool> IsAccountActive(int accountId, DateOnly selectedDate)
+    public Task<AccountResponseDTO?> GetAccountByIdAsync(int accountId)
     {
-        AccountResponseDTO? account = await _repository.GetByIdAsync(accountId, selectedDate);
-
-        return account?.IsActive(selectedDate) ?? false;
+        return _repository.GetByIdAsync(accountId);
     }
 
     private static Error? ValidateAccount(AccountCreateDTO account)

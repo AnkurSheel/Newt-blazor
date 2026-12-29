@@ -25,17 +25,17 @@ public sealed class AccountQuerySqlTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Account_list_query_includes_each_account_with_its_balance_for_the_selected_month()
+    public async Task Account_list_query_reads_only_accounts_in_id_order()
     {
-        await _repository.GetAllAsync(new DateOnly(2026, 1, 1));
+        await _repository.GetAllAsync();
 
         await Verify(_database.LastExecutedSql);
     }
 
     [Fact]
-    public async Task Account_query_finds_the_requested_account_and_its_monthly_balance_by_id()
+    public async Task Account_query_reads_only_the_requested_account_by_id()
     {
-        await _repository.GetByIdAsync(42, new DateOnly(2026, 1, 1));
+        await _repository.GetByIdAsync(42);
 
         await Verify(_database.LastExecutedSql);
     }

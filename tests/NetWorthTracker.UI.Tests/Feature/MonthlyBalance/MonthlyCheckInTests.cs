@@ -13,7 +13,6 @@ using NetWorthTracker.Business.Features.Accounts.Api;
 using NetWorthTracker.Business.Features.FinancialSummary.Api;
 using NetWorthTracker.Business.Features.MonthlyBalances.Api;
 using NetWorthTracker.Business.Results;
-using NetWorthTracker.TestHelpers;
 using NetWorthTracker.UI.Common;
 using NetWorthTracker.UI.Tests.TestHelpers;
 
@@ -21,6 +20,36 @@ namespace NetWorthTracker.UI.Tests.Feature.MonthlyBalance;
 
 public sealed class MonthlyCheckInTests : BunitContext
 {
+    [Fact]
+    public async Task A_late_response_for_the_previous_month_does_not_replace_the_selected_month()
+    {
+        var june = new DateOnly(2026, 6, 1);
+        var pending = new TaskCompletionSource<IReadOnlyList<MonthlyCheckinResponseDTO>>();
+        var balances = new Mock<IMonthlyBalanceService>();
+        balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(june))
+            .Returns(pending.Task);
+        balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(june.AddMonths(1)))
+            .ReturnsAsync([new MonthlyCheckinResponseDTO(2, "July account", AccountType.ASSET, 50m)]);
+        var summaries = new Mock<IFinancialSummaryService>();
+        summaries.Setup(service => service.GetMonthlyNetworthChangeAsync(It.IsAny<DateOnly>()))
+            .ReturnsAsync(MonthlyNetworthChangeDTO.Default);
+        this.ConfigureServices(services =>
+        {
+            services.AddSingleton(balances.Object);
+            services.AddSingleton(summaries.Object);
+        });
+        IRenderedComponent<Routes> page = OpenCheckIn();
+        await page.GetByRole("button", "Next month")
+            .ClickAsync();
+        await page.WaitForAssertionAsync(() => Assert.Contains("July account", page.Markup));
+
+        await page.InvokeAsync(() => pending.SetResult(
+            [new MonthlyCheckinResponseDTO(1, "June account", AccountType.ASSET, 20m)]));
+
+        Assert.Contains("July account", page.Markup);
+        Assert.DoesNotContain("June account", page.Markup);
+    }
+
     [Theory]
     [InlineData(null, "No Data")]
     [InlineData(0, "$0.00")]
@@ -29,6 +58,8 @@ public sealed class MonthlyCheckInTests : BunitContext
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-NZ");
         var app = OpenCheckInWithBalances(juneBalance: 800m, julyBalance: balance);
+        Assert.Contains("June account", app.Markup);
+        Assert.DoesNotContain("July account", app.Markup);
 
         await app.GetByRole("button", "Next month").ClickAsync();
 
@@ -74,9 +105,8 @@ public sealed class MonthlyCheckInTests : BunitContext
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-NZ");
         var june = new DateOnly(2026, 6, 1);
         var july = june.AddMonths(1);
-        var accounts = new Mock<IAccountService>();
-        accounts.Setup(service => service.GetActiveAccountsAsync(It.IsAny<DateOnly>()))
-            .ReturnsAsync([]);
+        var balances = new Mock<IMonthlyBalanceService>();
+        balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(It.IsAny<DateOnly>())).ReturnsAsync([]);
         var summaries = new Mock<IFinancialSummaryService>();
         summaries.Setup(service => service.GetMonthlySummary(june))
             .ReturnsAsync(new MonthlySummaryDTO(june, 800m, 0m));
@@ -86,8 +116,7 @@ public sealed class MonthlyCheckInTests : BunitContext
             .ReturnsAsync(balance is int amount ? new MonthlySummaryDTO(july, amount, 0m) : null);
         this.ConfigureServices(services =>
         {
-            services.AddSingleton(accounts.Object);
-            services.AddSingleton(Mock.Of<IMonthlyBalanceService>());
+            services.AddSingleton(balances.Object);
             services.AddSingleton(summaries.Object);
         });
         IRenderedComponent<Routes> app = OpenCheckIn();
@@ -104,31 +133,30 @@ public sealed class MonthlyCheckInTests : BunitContext
         var month = new DateOnly(2026, 6, 1);
         const int accountId = 12;
         const decimal amount = 432m;
-        var accounts = new Mock<IAccountService>();
         var balances = new Mock<IMonthlyBalanceService>();
         var summaries = new Mock<IFinancialSummaryService>();
-        decimal? storedBalance = null;
-        accounts.Setup(service => service.GetActiveAccountsAsync(month))
+        decimal? recorded = null;
+        balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(month))
             .ReturnsAsync(() =>
             [
-                AccountTestHelpers.CreateAccountResponseDto(5, "Cash", balanceOnDate: 20m),
-                AccountTestHelpers.CreateAccountResponseDto(accountId, "Checking", balanceOnDate: storedBalance)
+                new MonthlyCheckinResponseDTO(5, "Cash", AccountType.ASSET, 20m),
+                new MonthlyCheckinResponseDTO(accountId, "Checking", AccountType.ASSET, recorded)
             ]);
         balances.Setup(service => service.AddMonthlyBalanceAsync(
                 It.Is<MonthlyBalanceCreateDTO>(balance
                     => balance.AccountId == accountId && balance.BalanceDate == month && balance.Amount == amount)))
-            .Callback(() => storedBalance = amount)
+            .Callback(() => recorded = amount)
             .ReturnsAsync(Result.Success());
         summaries.Setup(service => service.GetMonthlySummary(month))
-            .ReturnsAsync(() => new MonthlySummaryDTO(month, 20m + (storedBalance ?? 0m), 0m));
+            .ReturnsAsync(() => new MonthlySummaryDTO(month, 20m + (recorded ?? 0m), 0m));
         summaries.Setup(service => service.GetMonthlyNetworthChangeAsync(month))
             .ReturnsAsync(() => new MonthlyNetworthChangeDTO(
                 month,
-                storedBalance,
+                recorded,
                 null,
                 0m,
                 null,
-                storedBalance,
+                recorded,
                 null));
         summaries.Setup(service
                 => service.GetChangeDirection(SummaryType.NETWORTH, It.IsAny<MonthlyNetworthChangeDTO>()))
@@ -136,7 +164,6 @@ public sealed class MonthlyCheckInTests : BunitContext
 
         this.ConfigureServices(services =>
         {
-            services.AddSingleton(accounts.Object);
             services.AddSingleton(balances.Object);
             services.AddSingleton(summaries.Object);
         });
@@ -179,18 +206,17 @@ public sealed class MonthlyCheckInTests : BunitContext
     {
         var june = new DateOnly(2026, 6, 1);
         var july = june.AddMonths(1);
-        var accounts = new Mock<IAccountService>();
         var summaries = new Mock<IFinancialSummaryService>();
-        accounts.Setup(service => service.GetActiveAccountsAsync(june))
-            .ReturnsAsync([AccountTestHelpers.CreateAccountResponseDto(name: "June account", balanceOnDate: juneBalance)]);
+        var balances = new Mock<IMonthlyBalanceService>();
+        balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(june))
+            .ReturnsAsync([new MonthlyCheckinResponseDTO(1, "June account", AccountType.ASSET, juneBalance)]);
+        balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(july))
+            .ReturnsAsync([new MonthlyCheckinResponseDTO(2, "July account", AccountType.ASSET, julyBalance)]);
         summaries.Setup(service => service.GetMonthlyNetworthChangeAsync(It.IsAny<DateOnly>()))
             .ReturnsAsync(MonthlyNetworthChangeDTO.Default);
-        accounts.Setup(service => service.GetActiveAccountsAsync(july))
-            .ReturnsAsync([AccountTestHelpers.CreateAccountResponseDto(name: "July account", balanceOnDate: julyBalance)]);
         this.ConfigureServices(services =>
         {
-            services.AddSingleton(accounts.Object);
-            services.AddSingleton(Mock.Of<IMonthlyBalanceService>());
+            services.AddSingleton(balances.Object);
             services.AddSingleton(summaries.Object);
         });
         return OpenCheckIn();

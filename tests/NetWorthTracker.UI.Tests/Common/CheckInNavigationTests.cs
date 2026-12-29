@@ -8,7 +8,6 @@ using Moq;
 using NetWorthTracker.Business.Features.Accounts.Api;
 using NetWorthTracker.Business.Features.FinancialSummary.Api;
 using NetWorthTracker.Business.Features.MonthlyBalances.Api;
-using NetWorthTracker.TestHelpers;
 using NetWorthTracker.UI.Common;
 using NetWorthTracker.UI.Tests.TestHelpers;
 
@@ -16,22 +15,24 @@ namespace NetWorthTracker.UI.Tests.Common;
 
 public sealed class CheckInNavigationTests : BunitContext
 {
-    private static readonly DateOnly June = new(2026, 6, 1);
     private static readonly DateOnly July = new(2026, 7, 1);
-    private readonly Mock<IAccountService> _accounts = new();
+    private readonly Mock<IMonthlyBalanceService> _balances = new();
 
     public CheckInNavigationTests()
     {
-        _accounts.Setup(service => service.GetActiveAccountsAsync(June))
-            .ReturnsAsync([AccountTestHelpers.CreateAccountResponseDto(name: "June account")]);
+        var accounts = new Mock<IAccountService>();
+        accounts.Setup(service => service.GetAccountsAsync()).ReturnsAsync([]);
+        _balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(July.AddMonths(-1)))
+            .ReturnsAsync([new MonthlyCheckinResponseDTO(1, "June account", AccountType.ASSET, null)]);
+        _balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(July)).ReturnsAsync([]);
         var summaries = new Mock<IFinancialSummaryService>();
         summaries.Setup(service => service.GetMonthlyNetworthChangeAsync(It.IsAny<DateOnly>()))
             .ReturnsAsync(MonthlyNetworthChangeDTO.Default);
 
         this.ConfigureServices(services =>
         {
-            services.AddSingleton(_accounts.Object);
-            services.AddSingleton(Mock.Of<IMonthlyBalanceService>());
+            services.AddSingleton(accounts.Object);
+            services.AddSingleton(_balances.Object);
             services.AddSingleton(summaries.Object);
         });
     }
@@ -39,7 +40,6 @@ public sealed class CheckInNavigationTests : BunitContext
     [Fact]
     public async Task Accounts_page_opens_from_check_in_when_the_month_has_no_active_accounts()
     {
-        _accounts.Setup(service => service.GetActiveAccountsAsync(July)).ReturnsAsync([]);
         var app = OpenCheckIn();
 
         await app.GetByRole("button", "Next month").ClickAsync();
@@ -51,8 +51,8 @@ public sealed class CheckInNavigationTests : BunitContext
     [Fact]
     public async Task Selected_month_is_preserved_when_returning_to_check_in_from_accounts()
     {
-        _accounts.Setup(service => service.GetActiveAccountsAsync(July))
-            .ReturnsAsync([AccountTestHelpers.CreateAccountResponseDto(name: "July account")]);
+        _balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(July))
+            .ReturnsAsync([new MonthlyCheckinResponseDTO(2, "July account", AccountType.ASSET, null)]);
         var app = OpenCheckIn();
         await app.GetByRole("button", "Next month").ClickAsync();
         NavigateThrough(app, "Account Management");
