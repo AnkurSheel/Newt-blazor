@@ -9,12 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Monthly Check-in now uses Add Balance, Balance Month, and Save Balance to make it clear that you are recording an account balance for a specific month.
+- In Account Management, Active now includes all accounts without a closing date, even those that open in the future. Closed includes all accounts with a closing date, even if that date is in the future.
+- Add Balance shows the account name and selected month as plain text. Only the balance amount is editable. To record a balance for another month, select it in Monthly Check-in.
+- Copy balance from last month is now easier to click below the amount field and copies the balance from the month before the selected month.
 
 ### Fixed
 
+- Fixed an issue where switching months quickly in Monthly Check-in could show accounts and balances for the previous selection.
 - Monthly Check-in now updates net worth and its monthly change as soon as you save a balance.
-- Fixed a rare issue where dashboard trends could use different months or Add Balance could default to the wrong year if the date changed while the screen was opening.
+- Fixed a rare issue where dashboard trends could use different months if the date changed while the screen was opening.
 
 ## [0.4.0.0] - 2026-12-28
 
