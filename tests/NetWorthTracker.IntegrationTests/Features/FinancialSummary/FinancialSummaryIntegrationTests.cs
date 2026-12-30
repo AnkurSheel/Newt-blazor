@@ -5,11 +5,14 @@ using Microsoft.Extensions.DependencyInjection;
 using NetWorthTracker.Business.Features.Accounts.Api;
 using NetWorthTracker.Business.Features.FinancialSummary.Api;
 using NetWorthTracker.Business.Features.MonthlyBalances.Api;
+using NetWorthTracker.Data;
 using NetWorthTracker.Data.Tests.TestHelpers;
 
-namespace NetWorthTracker.Data.Tests.Features.FinancialSummary;
+using ServiceRegistry = NetWorthTracker.Common.ServiceRegistry;
 
-public sealed class FinancialSummaryPersistenceTests
+namespace NetWorthTracker.IntegrationTests.Features.FinancialSummary;
+
+public sealed class FinancialSummaryIntegrationTests
 {
     [Fact]
     public async Task Net_worth_includes_the_saved_balance_after_reopening_the_database()
@@ -50,7 +53,7 @@ public sealed class FinancialSummaryPersistenceTests
     {
         var services = new ServiceCollection();
         services.AddSingleton(paths);
-        Common.ServiceRegistry.ConfigureServices(services, new ConfigurationBuilder().Build());
+        ServiceRegistry.ConfigureServices(services, new ConfigurationBuilder().Build());
 
         return services.BuildServiceProvider(true);
     }

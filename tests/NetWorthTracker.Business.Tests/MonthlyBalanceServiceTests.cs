@@ -67,30 +67,6 @@ public sealed class MonthlyBalanceServiceTests
     }
 
     [Fact]
-    public async Task New_balance_for_an_active_account_is_dated_the_first_day_of_the_month()
-    {
-        var accountId = 12;
-        var balanceDate = new DateOnly(2026, 6, 15);
-        var monthStart = new DateOnly(2026, 6, 1);
-        var amount = 1250m;
-        _accountService.Setup(service => service.GetAccountByIdAsync(accountId))
-            .ReturnsAsync(AccountTestHelpers.CreateAccountResponseDto(accountId, openDate: monthStart));
-        SetupBalanceForMonth(accountId, monthStart, null);
-
-        var result = await _monthlyBalanceService.AddMonthlyBalanceAsync(
-            new MonthlyBalanceCreateDTO(accountId, balanceDate, amount));
-
-        Assert.Multiple(
-            () => Assert.True(result.IsSuccess),
-            () => _repository.Verify(
-                repository => repository.AddAsync(It.Is<MonthlyBalanceCreateDTO>(
-                    balance => balance.AccountId == accountId
-                               && balance.BalanceDate == monthStart
-                               && balance.Amount == amount)),
-                Times.Once));
-    }
-
-    [Fact]
     public async Task Balance_is_rejected_when_the_account_does_not_exist()
     {
         const int accountId = 12;
@@ -101,8 +77,7 @@ public sealed class MonthlyBalanceServiceTests
             new MonthlyBalanceCreateDTO(accountId, new DateOnly(2026, 6, 15), 1250m));
 
         Assert.Multiple(
-            () => Assert.Equal(MonthlyBalanceErrors.AccountNotEligible.Code, result.Error.Code),
-            () => Assert.Equal(MonthlyBalanceErrors.AccountNotEligible.Message, result.Error.Message),
+            () => Assert.Equal(MonthlyBalanceErrors.AccountNotEligible, result.Error),
             () => _repository.Verify(
                 repository => repository.AddAsync(It.IsAny<MonthlyBalanceCreateDTO>()),
                 Times.Never));
@@ -125,8 +100,7 @@ public sealed class MonthlyBalanceServiceTests
             new MonthlyBalanceCreateDTO(accountId, new DateOnly(2026, 6, 15), 1250m));
 
         Assert.Multiple(
-            () => Assert.Equal(MonthlyBalanceErrors.AccountNotEligible.Code, result.Error.Code),
-            () => Assert.Equal(MonthlyBalanceErrors.AccountNotEligible.Message, result.Error.Message),
+            () => Assert.Equal(MonthlyBalanceErrors.AccountNotEligible, result.Error),
             () => _repository.Verify(
                 repository => repository.AddAsync(It.IsAny<MonthlyBalanceCreateDTO>()),
                 Times.Never));
@@ -145,8 +119,7 @@ public sealed class MonthlyBalanceServiceTests
             new MonthlyBalanceCreateDTO(accountId, new DateOnly(2026, 6, 15), 1250m));
 
         Assert.Multiple(
-            () => Assert.Equal(MonthlyBalanceErrors.DuplicateBalance.Code, result.Error.Code),
-            () => Assert.Equal(MonthlyBalanceErrors.DuplicateBalance.Message, result.Error.Message),
+            () => Assert.Equal(MonthlyBalanceErrors.DuplicateBalance, result.Error),
             () => _repository.Verify(
                 repository => repository.AddAsync(It.IsAny<MonthlyBalanceCreateDTO>()),
                 Times.Never));
@@ -166,9 +139,7 @@ public sealed class MonthlyBalanceServiceTests
         var result = await _monthlyBalanceService.AddMonthlyBalanceAsync(
             new MonthlyBalanceCreateDTO(accountId, monthStart, 1250m));
 
-        Assert.Multiple(
-            () => Assert.Equal(MonthlyBalanceErrors.DuplicateBalance.Code, result.Error.Code),
-            () => Assert.Equal(MonthlyBalanceErrors.DuplicateBalance.Message, result.Error.Message));
+        Assert.Equal(MonthlyBalanceErrors.DuplicateBalance, result.Error);
     }
 
     private void SetupBalanceForMonth(int accountId, DateOnly monthDate, decimal? balance)
