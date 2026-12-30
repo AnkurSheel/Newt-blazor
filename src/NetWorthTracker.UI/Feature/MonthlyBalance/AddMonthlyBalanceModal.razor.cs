@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components;
 
 using NetWorthTracker.Business.Features.MonthlyBalances.Api;
 
@@ -6,11 +6,7 @@ namespace NetWorthTracker.UI.Feature.MonthlyBalance;
 
 public partial class AddMonthlyBalanceModal
 {
-    [Inject]
-    private TimeProvider Clock { get; set; } = null!;
-
     private decimal _balance;
-    private DateOnly? _balanceMonth;
     private string? _errorMessage;
     private bool _isSaving;
 
@@ -19,6 +15,9 @@ public partial class AddMonthlyBalanceModal
 
     [Parameter]
     public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter]
+    public required DateOnly BalanceMonth { get; set; }
 
     [Parameter]
     public required int AccountId { get; set; }
@@ -35,25 +34,13 @@ public partial class AddMonthlyBalanceModal
     protected override void OnParametersSet()
     {
         _balance = StartingBalance;
-        var now = Clock.GetLocalNow();
-        _balanceMonth = new DateOnly(now.Year, now.Month, 1);
     }
 
     private async Task CopyBalanceFromLastMonthAsync()
     {
-        if (_balanceMonth == null)
-        {
-            return;
-        }
-
-        var lastMonthDate = _balanceMonth.Value.AddMonths(-1);
+        var lastMonthDate = BalanceMonth.AddMonths(-1);
         var lastMonthBalance = await MonthlyBalanceService.GetBalanceForMonthAsync(AccountId, lastMonthDate);
         _balance = lastMonthBalance ?? 0.0m;
-    }
-
-    private void ClearError()
-    {
-        _errorMessage = null;
     }
 
     private async Task SaveMonthlyBalance()
@@ -63,17 +50,12 @@ public partial class AddMonthlyBalanceModal
             return;
         }
 
-        if (_balanceMonth == null)
-        {
-            return;
-        }
-
         _isSaving = true;
         _errorMessage = null;
         try
         {
             var result = await MonthlyBalanceService.AddMonthlyBalanceAsync(
-                new MonthlyBalanceCreateDTO(AccountId, _balanceMonth.Value, _balance));
+                new MonthlyBalanceCreateDTO(AccountId, BalanceMonth, _balance));
             if (result.IsFailure)
             {
                 _errorMessage = result.Error.Message;

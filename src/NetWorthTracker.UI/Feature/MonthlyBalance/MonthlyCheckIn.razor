@@ -88,6 +88,7 @@
     }
 
     <AddMonthlyBalanceModal @bind-IsVisible="_isBalanceModalOpen"
+                            BalanceMonth="@SelectedDate"
                             AccountId="@(_selectedAccountForBalance?.AccountId ?? 0)"
                             AccountName="@(_selectedAccountForBalance?.Name ?? string.Empty)"
                             StartingBalance="@(_selectedAccountForBalance?.BalanceOnDate ?? 0m)"

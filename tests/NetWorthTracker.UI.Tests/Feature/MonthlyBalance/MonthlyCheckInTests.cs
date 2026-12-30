@@ -128,14 +128,18 @@ public sealed class MonthlyCheckInTests : BunitContext
     }
 
     [Fact]
-    public async Task Monthly_check_in_shows_the_new_balance_after_saving()
+    public async Task Monthly_check_in_saves_and_displays_the_balance_for_the_selected_past_month()
     {
-        var month = new DateOnly(2026, 6, 1);
+        var month = new DateOnly(2026, 5, 1);
         const int accountId = 12;
         const decimal amount = 432m;
         var balances = new Mock<IMonthlyBalanceService>();
         var summaries = new Mock<IFinancialSummaryService>();
         decimal? recorded = null;
+        balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(month.AddMonths(1)))
+            .ReturnsAsync([new MonthlyCheckinResponseDTO(accountId, "Checking", AccountType.ASSET, null)]);
+        summaries.Setup(service => service.GetMonthlyNetworthChangeAsync(month.AddMonths(1)))
+            .ReturnsAsync(MonthlyNetworthChangeDTO.Default);
         balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(month))
             .ReturnsAsync(() =>
             [
@@ -170,10 +174,18 @@ public sealed class MonthlyCheckInTests : BunitContext
         IRenderedComponent<Routes> page = OpenCheckIn();
         await CheckingRow(page)
             .QuerySelector("button")!.ClickAsync();
-        Assert.Contains(
-            "Checking",
-            page.GetByLabelText("Balance Amount")
-                .Closest("[role='dialog']")!.TextContent);
+        await page.GetByRole("button", "Cancel")
+            .ClickAsync();
+        await page.GetByRole("button", "Previous month")
+            .ClickAsync();
+        await page.WaitForAssertionAsync(() => Assert.Contains("Cash", page.Markup));
+        await CheckingRow(page)
+            .QuerySelector("button")!.ClickAsync();
+        var dialog = page.GetByLabelText("Balance Amount")
+            .Closest("[role='dialog']")!;
+        Assert.Contains("Checking", dialog.TextContent);
+        Assert.Contains(month.ToString("MMMM yyyy"), dialog.TextContent);
+        Assert.Empty(dialog.QuerySelectorAll("select, input:not([type='number']):not([type='hidden'])"));
         await page.GetByLabelText("Balance Amount")
             .ChangeAsync(new ChangeEventArgs { Value = "432" });
 

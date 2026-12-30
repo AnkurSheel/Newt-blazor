@@ -42,18 +42,6 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
             () => Assert.False(closed));
     }
 
-    [Fact]
-    public async Task Inactive_account_error_clears_when_the_selected_month_changes()
-    {
-        RejectJuneBalance();
-        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal();
-        await PressSaveButton(modal);
-
-        await PickerInteraction.ChangeMonthAsync(modal, "Balance Month", June.AddMonths(-1));
-
-        Assert.Empty(modal.GetAllByRole("alert"));
-    }
-
     [Theory]
     [InlineData(345, 345)]
     [InlineData(null, 0)]
@@ -64,8 +52,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
     {
         _monthlyBalanceService.Setup(service => service.GetBalanceForMonthAsync(12, new DateOnly(2025, 12, 1)))
             .ReturnsAsync(decemberBalance);
-        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal();
-        await PickerInteraction.ChangeMonthAsync(modal, "Balance Month", new DateOnly(2026, 1, 1));
+        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(month: new DateOnly(2026, 1, 1));
 
         await modal.GetByRole("button", "Copy balance from last month")
             .ClickAsync();
@@ -83,19 +70,16 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
     }
 
     [Fact]
-    public async Task Balance_is_saved_after_switching_to_a_month_when_the_account_is_active()
+    public async Task Saving_the_supplied_month_notifies_the_parent_and_closes_the_dialog()
     {
         var may = June.AddMonths(-1);
-        RejectJuneBalance();
         _monthlyBalanceService.Setup(service => service.AddMonthlyBalanceAsync(
                 It.Is<MonthlyBalanceCreateDTO>(balance
                     => balance.AccountId == 12 && balance.BalanceDate == may && balance.Amount == 100m)))
             .ReturnsAsync(Result.Success());
         var saved = false;
         var visibilityChanges = new List<bool>();
-        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(() => saved = true, visibilityChanges.Add);
-        await PressSaveButton(modal);
-        await PickerInteraction.ChangeMonthAsync(modal, "Balance Month", may);
+        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(() => saved = true, visibilityChanges.Add, may);
 
         await PressSaveButton(modal);
 
@@ -129,10 +113,12 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
 
     private IRenderedComponent<AddMonthlyBalanceModal> RenderModal(
         Action? onSaved = null,
-        Action<bool>? onVisibilityChanged = null
+        Action<bool>? onVisibilityChanged = null,
+        DateOnly? month = null
     )
     {
         return Render<AddMonthlyBalanceModal>(parameters => parameters.Add(component => component.IsVisible, true)
+            .Add(component => component.BalanceMonth, month ?? June)
             .Add(component => component.AccountId, 12)
             .Add(component => component.AccountName, "Savings")
             .Add(component => component.StartingBalance, 100m)
