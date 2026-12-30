@@ -8,10 +8,11 @@ public sealed class ChartDataTests
 {
     [Theory]
     [InlineData(99d, 1d, true)]
+    [InlineData(0.25d, 0.25d, false)]
     [InlineData(1d, 1d, false)]
     [InlineData(-1d, -1d, false)]
     [InlineData(-1.5d, -1d, true)]
-    public void Percentage_value_is_capped_only_when_beyond_the_limit(
+    public void Chart_values_are_limited_to_between_minus_100_and_100_percent(
         double actualValue,
         double expectedDisplayedValue,
         bool expectedOutlier)
@@ -26,7 +27,7 @@ public sealed class ChartDataTests
     }
 
     [Fact]
-    public void Percentage_outlier_tooltip_keeps_the_actual_value()
+    public void Chart_tooltip_shows_the_actual_percentage_even_when_the_bar_reaches_its_limit()
     {
         var date = new DateOnly(2026, 1, 1);
         var point = new ChartData(date, 99d);

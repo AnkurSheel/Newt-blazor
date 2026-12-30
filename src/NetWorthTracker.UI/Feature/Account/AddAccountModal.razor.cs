@@ -20,10 +20,20 @@ public partial class AddAccountModal
     private string _newAccountName = string.Empty;
     private bool _isAccountClosed;
     private DateOnly? _closedDate;
-    private DateOnly? _openDate = DateOnly.FromDateTime(DateTime.Now);
+    private DateOnly? _openDate;
     private string? _accountNameError;
     private string? _accountDateError;
     private bool _isSaving;
+
+    [Inject]
+    private TimeProvider Clock { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        _openDate = DateOnly.FromDateTime(
+            Clock.GetLocalNow()
+                .DateTime);
+    }
 
     private async Task OnVisibleChanged(bool value)
     {

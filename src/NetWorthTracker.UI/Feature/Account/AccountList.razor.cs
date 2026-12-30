@@ -10,13 +10,10 @@ public partial class AccountList
         .Except(new[] { AccountFilter.DoNotUse })
         .ToArray();
 
-    private IReadOnlyList<AccountResponseDTO> _accounts = new List<AccountResponseDTO>();
-    private DateOnly _currentMonth;
+    private IReadOnlyList<AccountResponseDTO> _accounts = [];
+    private IReadOnlyList<AccountResponseDTO> _filteredAccounts = [];
     private AccountFilter _filterStatus = AccountFilter.Active;
     private bool _isOpen;
-
-    [Inject]
-    private TimeProvider Clock { get; set; } = null!;
 
     [Inject]
     private IAccountService AccountService { get; set; } = null!;
@@ -28,21 +25,11 @@ public partial class AccountList
         return account.ClosedDate?.ToString("MMM yyyy") ?? "";
     }
 
-    private async Task Refresh()
-    {
-        await LoadAccountsAsync();
-    }
-
     private string GetFilterClass(AccountFilter filter)
     {
         return _filterStatus == filter
             ? "bg-background-interactive text-foreground shadow-sm border border-outline-strong/50"
             : "text-foreground-muted hover:text-foreground-secondary hover:bg-background-page/50";
-    }
-
-    private bool IsClosed(AccountResponseDTO account)
-    {
-        return account.IsClosedOn(_currentMonth);
     }
 
     private static string FormatOpenDate(AccountResponseDTO account)
@@ -55,26 +42,27 @@ public partial class AccountList
         _isOpen = true;
     }
 
-    private async Task SelectFilterAsync(AccountFilter filterStatus)
+    protected override Task OnInitializedAsync()
     {
-        _filterStatus = filterStatus;
-        await LoadAccountsAsync();
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadAccountsAsync();
+        return LoadAccountsAsync();
     }
 
     private async Task LoadAccountsAsync()
     {
-        var localNow = Clock.GetLocalNow();
-        _currentMonth = new DateOnly(localNow.Year, localNow.Month, 1);
-        _accounts = _filterStatus switch
+        _accounts = await AccountService.GetAccountsAsync();
+        SelectFilter(_filterStatus);
+    }
+
+    private void SelectFilter(AccountFilter filterStatus)
+    {
+        _filterStatus = filterStatus;
+        _filteredAccounts = filterStatus switch
         {
-            AccountFilter.Active => await AccountService.GetActiveAccountsAsync(_currentMonth),
-            AccountFilter.Closed => await AccountService.GetClosedAccountsAsync(_currentMonth),
-            _ => await AccountService.GetAccountsAsync(_currentMonth)
+            AccountFilter.Active => _accounts.Where(account => !account.ClosedDate.HasValue)
+                .ToList(),
+            AccountFilter.Closed => _accounts.Where(account => account.ClosedDate.HasValue)
+                .ToList(),
+            _ => _accounts
         };
     }
 }

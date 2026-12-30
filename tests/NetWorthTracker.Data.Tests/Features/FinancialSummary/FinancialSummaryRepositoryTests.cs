@@ -4,7 +4,7 @@ using NetWorthTracker.Data.Features.FinancialSummary;
 using NetWorthTracker.Data.Features.MonthlyBalance;
 using NetWorthTracker.Data.Tests.TestHelpers;
 
-namespace NetWorthTracker.Data.Tests.Features.MonthlyBalance;
+namespace NetWorthTracker.Data.Tests.Features.FinancialSummary;
 
 public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
 {
@@ -27,9 +27,17 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task No_summary_is_returned_when_no_balances_exist_for_selected_date()
+    public async Task No_summary_is_available_when_the_selected_month_has_no_balances()
     {
         var queryDate = new DateOnly(2026, 5, 1);
+
+        var accountId = await AccountTestHelpers.AddAccount(_database);
+        await MonthlyBalanceTestHelpers.AddMonthlyBalances(
+            _database,
+            [
+                new MonthlyBalanceEntity(accountId, queryDate.AddMonths(-1), 100m),
+                new MonthlyBalanceEntity(accountId, queryDate.AddMonths(1), 200m)
+            ]);
 
         var result = await _financialSummaryRepository.GetMonthlySummaryAsync(queryDate);
 
@@ -37,7 +45,7 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Recorded_zero_balances_are_returned_as_a_zero_summary()
+    public async Task Recorded_zero_balances_give_a_summary_with_zero_totals()
     {
         var queryDate = new DateOnly(2026, 5, 1);
         var checkingAccountId = await AccountTestHelpers.AddAccount(_database);
@@ -55,7 +63,7 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Assets_and_liabilities_are_summed_separately()
+    public async Task Monthly_totals_are_grouped_by_account_type_for_the_selected_month()
     {
         var queryDate = new DateOnly(2026, 4, 1);
 
@@ -70,6 +78,8 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
             _database,
             new List<MonthlyBalanceEntity>
             {
+                new(checkingAccountId, queryDate.AddMonths(-1), 123m),
+                new(creditCardAccountId1, queryDate.AddMonths(1), 456m),
                 new(checkingAccountId, queryDate, 5000.00m),
                 new(savingsAccountId, queryDate, 15000.00m),
                 new(creditCardAccountId1, queryDate, 2000.00m),
@@ -86,7 +96,7 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Accounts_opened_after_selected_date_are_excluded_from_summary()
+    public async Task Accounts_opened_after_the_selected_date_are_excluded_from_the_summary()
     {
         var queryDate = new DateOnly(2026, 3, 1);
 
@@ -109,8 +119,10 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
         Assert.Equal(1000m, result?.TotalAssets);
     }
 
-    [Fact]
-    public async Task Accounts_closed_on_or_before_selected_date_are_excluded_from_summary()
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    public async Task Closed_accounts_are_excluded_from_the_monthly_summary(int closureOffset)
     {
         var queryDate = new DateOnly(2026, 3, 1);
 
@@ -119,7 +131,7 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
             _database,
             "Closed",
             openDate: new DateOnly(2025, 1, 1),
-            closedDate: new DateOnly(2026, 3, 1));
+            closedDate: queryDate.AddMonths(closureOffset));
 
         await MonthlyBalanceTestHelpers.AddMonthlyBalances(
             _database,
@@ -135,7 +147,7 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Monthly_summaries_include_only_months_through_cutoff_in_ascending_order()
+    public async Task Monthly_summaries_run_from_the_earliest_month_through_the_selected_month()
     {
         var cutoffDate = new DateOnly(2025, 3, 1);
 
@@ -177,7 +189,29 @@ public sealed class FinancialSummaryRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Yearly_summaries_use_latest_month_through_cutoff_for_each_year()
+    public async Task Yearly_summary_uses_the_previous_month_when_the_only_account_closes_in_the_latest_month()
+    {
+        var eligibleMonth = new DateOnly(2026, 5, 1);
+        var closedMonth = new DateOnly(2026, 6, 1);
+        var account = await AccountTestHelpers.AddAccount(_database, closedDate: closedMonth);
+        await MonthlyBalanceTestHelpers.AddMonthlyBalances(
+            _database,
+            [
+                new MonthlyBalanceEntity(account, eligibleMonth, 100m),
+                new MonthlyBalanceEntity(account, closedMonth, 500m)
+            ]);
+
+        IReadOnlyList<MonthlySummaryDTO>
+            result = await _financialSummaryRepository.GetYearlySummariesAsync(closedMonth);
+
+        var summary = Assert.Single(result);
+        Assert.Multiple(
+            () => Assert.Equal(eligibleMonth, summary.SelectedDate),
+            () => Assert.Equal(100m, summary.TotalAssets));
+    }
+
+    [Fact]
+    public async Task Each_yearly_summary_uses_the_last_available_month_on_or_before_the_selected_date()
     {
         var cutoffDate = new DateOnly(2026, 6, 1);
 

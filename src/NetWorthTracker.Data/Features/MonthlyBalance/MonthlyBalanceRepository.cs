@@ -34,7 +34,16 @@ public class MonthlyBalanceRepository : IMonthlyBalanceRepository
         }
     }
 
-    public async Task<decimal?> GetBalanceByDateAsync(int accountId, DateOnly monthDate)
+    public async Task<IReadOnlyList<MonthlyBalanceRow>> GetBalancesForMonthAsync(DateOnly monthDate)
+    {
+        await using var dbContext = await _dbContextFactory.CreateDbContextAsync();
+
+        return await dbContext.MonthlyBalances.Where(balance => balance.MonthDate == monthDate)
+            .Select(balance => new MonthlyBalanceRow(balance.AccountId, balance.Amount))
+            .ToListAsync();
+    }
+
+    public async Task<decimal?> GetBalanceForMonthAsync(int accountId, DateOnly monthDate)
     {
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync();
 

@@ -1,17 +1,18 @@
 ﻿@page "/monthly-check-in"
 @using NetWorthTracker.Business.Features.Accounts.Api
+@using NetWorthTracker.Business.Features.MonthlyBalances.Api
 @using NetWorthTracker.UI.Feature.Account
 
-@inject IAccountService AccountService
+@inject IMonthlyBalanceService MonthlyBalanceService
 
 <PageHeader Title="Dashboard">
     <MonthNavigation/>
 </PageHeader>
 <div class="p-4 sm:p-8 space-y-6">
     <AppErrorBoundary>
-        <FinancialSummaryContainer/>
+        <FinancialSummaryContainer @key="_summaryVersion"/>
     </AppErrorBoundary>
-    @if (!Accounts.Any())
+    @if (_monthlyBalances.Count == 0)
     {
         <section class="rounded-xl border border-outline bg-background-panel p-6 text-center">
             <p class="text-sm text-foreground-muted">There are no active accounts for this month.</p>
@@ -21,36 +22,37 @@
     else
     {
         <div class="w-full overflow-x-auto rounded-xl border border-outline shadow-2xl bg-background-panel">
-            <SfGrid DataSource="@Accounts" TValue="AccountResponseDTO" AllowPaging="true" AllowSorting="true"
+            <SfGrid DataSource="@_monthlyBalances" TValue="MonthlyCheckinResponseDTO" AllowPaging="true"
+                    AllowSorting="true"
                     Width="100%">
                 <GridPageSettings PageSize="10" PageSizes="true"></GridPageSettings>
                 <GridColumns>
 
                 <!-- Account Name -->
-                <GridColumn Field="@nameof(AccountResponseDTO.Name)" HeaderText="Account Name" Width="30%">
+                    <GridColumn Field="@nameof(MonthlyCheckinResponseDTO.Name)" HeaderText="Account Name" Width="30%">
                     <Template>
                         @{
-                            <AccountName Name="@(((AccountResponseDTO)context).Name)"/>
+                            <AccountName Name="@(((MonthlyCheckinResponseDTO)context).Name)"/>
                         }
                     </Template>
                 </GridColumn>
 
                 <!-- Type -->
-                <GridColumn Field="@nameof(AccountResponseDTO.Type)" HeaderText="Type" Width="15%">
+                    <GridColumn Field="@nameof(MonthlyCheckinResponseDTO.Type)" HeaderText="Type" Width="15%">
                     <Template>
                         @{
-                            var item = (AccountResponseDTO)context;
+                            var item = (MonthlyCheckinResponseDTO)context;
                             <AccountTypeBadge Type="item.Type" />
                         }
                     </Template>
                 </GridColumn>
 
                 <!-- Balance -->
-                <GridColumn Field="@nameof(AccountResponseDTO.BalanceOnDate)" HeaderText="Balance"
+                    <GridColumn Field="@nameof(MonthlyCheckinResponseDTO.BalanceOnDate)" HeaderText="Balance"
                             TextAlign="TextAlign.Right" Width="20%">
                     <Template>
                         @{
-                            var item = (AccountResponseDTO)context;
+                            var item = (MonthlyCheckinResponseDTO)context;
                             if (item.BalanceOnDate.HasValue)
                             {
                                 <span
@@ -69,12 +71,12 @@
                 <GridColumn HeaderText="Actions" TextAlign="TextAlign.Center" Width="15%">
                     <Template>
                         @{
-                            var item = (AccountResponseDTO)context;
-                            <button @onclick="() => OpenAddTransactionModal(item)"
+                            var item = (MonthlyCheckinResponseDTO)context;
+                            <button @onclick="() => OpenAddBalanceModal(item)"
                                     disabled="@item.BalanceOnDate.HasValue"
-                                    title="@(item.BalanceOnDate.HasValue ? $"Transaction already recorded for {SelectedDate:MMM yyyy}" : "Add transaction")"
+                                    title="@(item.BalanceOnDate.HasValue ? $"Balance already recorded for {SelectedDate:MMM yyyy}" : "Add balance")"
                                     class="px-2.5 py-1 text-xs font-medium rounded-md transition inline-flex items-center gap-1 text-brand-accent bg-brand-background/60 border border-control-outline hover:bg-brand-background-hover/80 cursor-pointer disabled:bg-background-page disabled:border-outline disabled:text-foreground-disabled disabled:cursor-not-allowed disabled:opacity-50">
-                                <span>+ Txn</span>
+                                <span>+ Balance</span>
                             </button>
                         }
                     </Template>
@@ -85,9 +87,10 @@
         </div>
     }
 
-    <AddMonthlyBalanceModal @bind-IsVisible="_isTransactionModalOpen"
-                            AccountId="@(_selectedAccountForTransaction?.Id ?? 0)"
-                            AccountName="@(_selectedAccountForTransaction?.Name ?? string.Empty)"
-                            StartingBalance="@(_selectedAccountForTransaction?.BalanceOnDate ?? 0m)"
-                            OnTransactionSaved="Refresh"/>
+    <AddMonthlyBalanceModal @bind-IsVisible="_isBalanceModalOpen"
+                            BalanceMonth="@SelectedDate"
+                            AccountId="@(_selectedAccountForBalance?.AccountId ?? 0)"
+                            AccountName="@(_selectedAccountForBalance?.Name ?? string.Empty)"
+                            StartingBalance="@(_selectedAccountForBalance?.BalanceOnDate ?? 0m)"
+                            OnBalanceSaved="Refresh"/>
 </div>

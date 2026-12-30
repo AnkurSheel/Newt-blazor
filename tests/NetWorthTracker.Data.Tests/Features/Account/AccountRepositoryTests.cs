@@ -1,9 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.Sqlite;
+﻿using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 using NetWorthTracker.Business.Features.Accounts.Api;
 using NetWorthTracker.Data.Features.Account;
-using NetWorthTracker.Data.Features.MonthlyBalance;
 using NetWorthTracker.Data.Tests.TestHelpers;
 
 namespace NetWorthTracker.Data.Tests.Features.Account;
@@ -12,7 +11,6 @@ public sealed class AccountRepositoryTests : IAsyncLifetime
 {
     private readonly SqliteTestDatabase _database = new();
     private readonly AccountRepository _repository;
-    private readonly DateOnly queryDate = new(2026, 1, 1);
 
     public AccountRepositoryTests()
     {
@@ -30,96 +28,77 @@ public sealed class AccountRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Database_rejects_account_date_that_is_not_first_of_month()
+    public async Task Database_rejects_account_dates_that_fall_after_the_first_day_of_the_month()
     {
         await using var context = await _database.CreateDbContextAsync();
 
-        await Assert.ThrowsAsync<SqliteException>(() => context.Database.ExecuteSqlRawAsync(
+        var error = await Assert.ThrowsAsync<SqliteException>(() => context.Database.ExecuteSqlRawAsync(
             "INSERT INTO accounts (Name, Type, OpenDate) VALUES ('Invalid', 1, '2026-06-15')"));
+        Assert.Contains("CK_Account_MonthDates", error.Message);
     }
 
     [Fact]
-    public async Task Account_is_rejected_when_opening_and_closing_dates_share_month()
+    public async Task Account_is_rejected_when_closed_in_its_opening_month()
     {
         var account = AccountTestHelpers.GetAccountCreateDto(
             openDate: new DateOnly(2026, 6, 5), closedDate: new DateOnly(2026, 6, 25));
 
-        await Assert.ThrowsAsync<DbUpdateException>(() => _repository.AddAsync(account));
+        var error = await Assert.ThrowsAsync<DbUpdateException>(() => _repository.AddAsync(account));
+        Assert.Contains(
+            "CK_Account_Dates",
+            Assert.IsType<SqliteException>(error.InnerException)
+                .Message);
     }
 
     [Fact]
-    public async Task Mid_month_opening_and_closing_dates_are_normalized_to_month_start()
+    public async Task Mid_month_opening_dates_are_saved_as_the_first_day_of_the_month()
     {
-        var account = AccountTestHelpers.GetAccountCreateDto(
-            openDate: new DateOnly(2025, 1, 15), closedDate: new DateOnly(2026, 6, 27));
+        var account = AccountTestHelpers.GetAccountCreateDto(openDate: new DateOnly(2025, 1, 15));
 
         await _repository.AddAsync(account);
 
-        var saved = Assert.Single(await _repository.GetAllAsync(queryDate));
-        Assert.Multiple(
-            () => Assert.Equal(new DateOnly(2025, 1, 1), saved.OpenDate),
-            () => Assert.Equal(new DateOnly(2026, 6, 1), saved.ClosedDate));
+        await using var verification = await _database.CreateDbContextAsync();
+        var saved = await verification.Accounts.SingleAsync();
+        Assert.Equal(new DateOnly(2025, 1, 1), saved.OpenDate);
+    }
+
+    [Fact]
+    public async Task Mid_month_closing_dates_are_saved_as_the_first_day_of_the_month()
+    {
+        var account = AccountTestHelpers.GetAccountCreateDto(closedDate: new DateOnly(2026, 6, 27));
+
+        await _repository.AddAsync(account);
+
+        await using var verification = await _database.CreateDbContextAsync();
+        var saved = await verification.Accounts.SingleAsync();
+        Assert.Equal(new DateOnly(2026, 6, 1), saved.ClosedDate);
     }
 
     [Fact]
     public async Task Account_list_is_empty_when_no_accounts_exist()
     {
-        IReadOnlyList<AccountResponseDTO> result = await _repository.GetAllAsync(queryDate);
+        IReadOnlyList<AccountResponseDTO> result = await _repository.GetAllAsync();
 
         Assert.Empty(result);
     }
 
+
     [Fact]
-    public async Task Account_balances_are_null_when_no_balances_exist()
+    public async Task Accounts_are_listed_in_id_order()
     {
-        await AccountTestHelpers.AddAccount(_database);
+        var first = await AccountTestHelpers.AddAccount(_database, "Savings");
+        var second = await AccountTestHelpers.AddAccount(_database);
 
-        IReadOnlyList<AccountResponseDTO> result = await _repository.GetAllAsync(queryDate);
+        IReadOnlyList<AccountResponseDTO> accounts = await _repository.GetAllAsync();
 
-        var account = Assert.Single(result);
-        Assert.Multiple(() => Assert.Equal("Checking", account.Name), () => Assert.Null(account.BalanceOnDate));
+        Assert.Equal([first, second], accounts.Select(account => account.Id));
     }
 
     [Fact]
-    public async Task Balance_is_populated_when_it_exists_on_selected_date()
-    {
-        var accountId = await AccountTestHelpers.AddAccount(_database);
-
-        await MonthlyBalanceTestHelpers.AddMonthlyBalance(
-            _database,
-            new MonthlyBalanceEntity(accountId, queryDate, 5432.10m));
-
-        IReadOnlyList<AccountResponseDTO> result = await _repository.GetAllAsync(queryDate);
-
-        var account = Assert.Single(result);
-        Assert.Multiple(
-            () => Assert.Equal("Checking", account.Name),
-            () => Assert.Equal(5432.10m, account.BalanceOnDate));
-    }
-
-    [Fact]
-    public async Task Balance_is_null_when_only_another_date_has_a_balance()
-    {
-        var queryDate = new DateOnly(2026, 1, 1);
-
-        var accountId = await AccountTestHelpers.AddAccount(_database);
-
-        await MonthlyBalanceTestHelpers.AddMonthlyBalance(
-            _database,
-            new MonthlyBalanceEntity(accountId, new DateOnly(2025, 12, 1), 10000.00m));
-
-        IReadOnlyList<AccountResponseDTO> result = await _repository.GetAllAsync(queryDate);
-
-        var account = Assert.Single(result);
-        Assert.Multiple(() => Assert.Equal("Checking", account.Name), () => Assert.Null(account.BalanceOnDate));
-    }
-
-    [Fact]
-    public async Task Account_details_are_returned_for_selected_date()
+    public async Task Liability_details_are_listed_with_opening_and_closing_dates()
     {
         var openDate = new DateOnly(2024, 6, 1);
         var closedDate = new DateOnly(2026, 12, 1);
-        var queryDate = new DateOnly(2025, 1, 1);
 
         var accountId = await AccountTestHelpers.AddAccount(
             _database,
@@ -128,7 +107,7 @@ public sealed class AccountRepositoryTests : IAsyncLifetime
             openDate,
             closedDate);
 
-        IReadOnlyList<AccountResponseDTO> result = await _repository.GetAllAsync(queryDate);
+        IReadOnlyList<AccountResponseDTO> result = await _repository.GetAllAsync();
 
         var account = Assert.Single(result);
         Assert.Multiple(
@@ -136,51 +115,47 @@ public sealed class AccountRepositoryTests : IAsyncLifetime
             () => Assert.Equal("Savings", account.Name),
             () => Assert.Equal(AccountType.LIABILITY, account.Type),
             () => Assert.Equal(openDate, account.OpenDate),
-            () => Assert.Equal(closedDate, account.ClosedDate),
-            () => Assert.Null(account.BalanceOnDate));
+            () => Assert.Equal(closedDate, account.ClosedDate));
     }
 
     [Fact]
-    public async Task Requested_account_is_returned_with_its_details_and_balance()
+    public async Task Account_details_match_the_requested_account_even_when_other_accounts_exist()
     {
+        await AccountTestHelpers.AddAccount(_database, "Other", AccountType.LIABILITY);
+        var opened = new DateOnly(2024, 6, 1);
+        var closed = new DateOnly(2026, 2, 1);
         var requestedAccountId = await AccountTestHelpers.AddAccount(
             _database,
             "Requested",
             AccountType.ASSET,
-            new DateOnly(2024, 6, 1));
-        await AccountTestHelpers.AddAccount(
-            _database,
-            "Other",
-            AccountType.LIABILITY,
-            new DateOnly(2024, 6, 1));
-        await MonthlyBalanceTestHelpers.AddMonthlyBalance(
-            _database,
-            new MonthlyBalanceEntity(requestedAccountId, queryDate, 5432.10m));
+            opened,
+            closed);
 
-        AccountResponseDTO? result = await _repository.GetByIdAsync(requestedAccountId, queryDate);
+        var result = await _repository.GetByIdAsync(requestedAccountId);
 
         Assert.NotNull(result);
         Assert.Multiple(
             () => Assert.Equal(requestedAccountId, result.Id),
             () => Assert.Equal("Requested", result.Name),
             () => Assert.Equal(AccountType.ASSET, result.Type),
-            () => Assert.Equal(5432.10m, result.BalanceOnDate));
+            () => Assert.Equal(opened, result.OpenDate),
+            () => Assert.Equal(closed, result.ClosedDate));
     }
 
     [Fact]
-    public async Task No_account_is_returned_when_requested_account_does_not_exist()
+    public async Task No_account_is_found_when_the_requested_account_does_not_exist()
     {
-        AccountResponseDTO? result = await _repository.GetByIdAsync(42, queryDate);
+        await AccountTestHelpers.AddAccount(_database);
+
+        var result = await _repository.GetByIdAsync(42);
 
         Assert.Null(result);
     }
 
     [Theory]
-    [InlineData("Checking", "checking")]
-    [InlineData("Checking", "CHECKING")]
     [InlineData("Checking", "cHeCkInG")]
     [InlineData("Épargne", "éPARGNE")]
-    public async Task Account_names_are_duplicates_when_they_differ_only_by_case(
+    public async Task Account_names_count_as_duplicates_when_only_capitalization_differs(
         string existingName,
         string duplicateName
     )

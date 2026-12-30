@@ -1,45 +1,51 @@
 ﻿using Microsoft.AspNetCore.Components;
 
-using NetWorthTracker.Business.Features.Accounts.Api;
+using NetWorthTracker.Business.Features.MonthlyBalances.Api;
 
 namespace NetWorthTracker.UI.Feature.MonthlyBalance;
 
 public partial class MonthlyCheckIn
 {
-    private IReadOnlyList<AccountResponseDTO> _eligibleAccounts = new List<AccountResponseDTO>();
+    private int _summaryVersion;
+    private bool _isBalanceModalOpen;
 
-    private bool _isTransactionModalOpen;
-
-    private AccountResponseDTO? _selectedAccountForTransaction;
+    private MonthlyCheckinResponseDTO? _selectedAccountForBalance;
 
     [CascadingParameter]
     public DateOnly SelectedDate { get; set; }
 
-    private IEnumerable<AccountResponseDTO> Accounts => _eligibleAccounts;
+    private IReadOnlyList<MonthlyCheckinResponseDTO> _monthlyBalances = [];
 
-    private void OpenAddTransactionModal(AccountResponseDTO account)
+    private void OpenAddBalanceModal(MonthlyCheckinResponseDTO account)
     {
         if (account.BalanceOnDate.HasValue)
         {
             return;
         }
 
-        _selectedAccountForTransaction = account;
-        _isTransactionModalOpen = true;
+        _selectedAccountForBalance = account;
+        _isBalanceModalOpen = true;
     }
 
     private async Task Refresh()
     {
-        await LoadAccountsAsync();
+        _summaryVersion++;
+        await LoadMonthlyBalancesAsync();
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        await LoadAccountsAsync();
+        await LoadMonthlyBalancesAsync();
     }
 
-    private async Task LoadAccountsAsync()
+    private async Task LoadMonthlyBalancesAsync()
     {
-        _eligibleAccounts = await AccountService.GetActiveAccountsAsync(SelectedDate);
+        var month = SelectedDate;
+        IReadOnlyList<MonthlyCheckinResponseDTO> monthlyBalances =
+            await MonthlyBalanceService.GetMonthlyBalancesForMonthAsync(month);
+        if (month == SelectedDate)
+        {
+            _monthlyBalances = monthlyBalances;
+        }
     }
 }

@@ -1,5 +1,3 @@
-using Moq;
-
 using NetWorthTracker.Business.Features.Accounts.Api;
 
 namespace NetWorthTracker.TestHelpers;
@@ -11,7 +9,6 @@ public static class AccountTestHelpers
         string name = "Test Account",
         DateOnly? openDate = null,
         DateOnly? closedDate = null,
-        decimal? balanceOnDate = null,
         AccountType type = AccountType.ASSET
     )
     {
@@ -21,26 +18,7 @@ public static class AccountTestHelpers
             Name = name,
             Type = type,
             OpenDate = openDate ?? new DateOnly(2026, 1, 1),
-            ClosedDate = closedDate,
-            BalanceOnDate = balanceOnDate
+            ClosedDate = closedDate
         };
-    }
-
-    public static void SetupActiveAccountService(
-        Mock<IAccountService> accountService,
-        IReadOnlyList<AccountResponseDTO> value
-    )
-    {
-        accountService.Setup(service => service.GetActiveAccountsAsync(It.IsAny<DateOnly>()))
-            .ReturnsAsync(value);
-    }
-
-    public static void SetupClosedAccountService(
-        Mock<IAccountService> accountService,
-        IReadOnlyList<AccountResponseDTO> value
-    )
-    {
-        accountService.Setup(service => service.GetClosedAccountsAsync(It.IsAny<DateOnly>()))
-            .ReturnsAsync(value);
     }
 }

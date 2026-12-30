@@ -1,6 +1,7 @@
+using AngleSharp.Html.Dom;
+
 using Bunit;
 
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,7 +9,6 @@ using Moq;
 
 using NetWorthTracker.Business.Features.MonthlyBalances.Api;
 using NetWorthTracker.Business.Results;
-using NetWorthTracker.UI.Components;
 using NetWorthTracker.UI.Feature.MonthlyBalance;
 using NetWorthTracker.UI.Tests.TestHelpers;
 
@@ -16,21 +16,18 @@ namespace NetWorthTracker.UI.Tests.Feature.MonthlyBalance;
 
 public sealed class AddMonthlyBalanceModalTests : BunitContext
 {
+    private static readonly DateOnly June = new(2026, 6, 1);
     private readonly Mock<IMonthlyBalanceService> _monthlyBalanceService = new();
 
     public AddMonthlyBalanceModalTests()
     {
-        ServiceRegistry.ConfigureServices(Services);
-        Services.AddSingleton(_monthlyBalanceService.Object);
-        SetRendererInfo(new RendererInfo("WebView", true));
-        JSInterop.Mode = JSRuntimeMode.Loose;
+        this.ConfigureServices(services => services.AddSingleton(_monthlyBalanceService.Object));
     }
 
     [Fact]
-    public async Task Eligibility_error_is_shown_and_modal_stays_open_when_account_is_not_eligible()
+    public async Task Balance_form_stays_open_with_an_error_when_the_account_is_inactive_for_the_selected_month()
     {
-        SetupMonthlyBalanceServiceError(MonthlyBalanceErrors.AccountNotEligible);
-
+        RejectJuneBalance();
         var saved = false;
         var closed = false;
         IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(
@@ -40,75 +37,59 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
         await PressSaveButton(modal);
 
         Assert.Multiple(
-            () => Assert.Equal(
-                MonthlyBalanceErrors.AccountNotEligible.Message,
-                modal.GetByRole("alert").TextContent),
+            () => Assert.Single(modal.GetAllByRole("alert", MonthlyBalanceErrors.AccountNotEligible.Message)),
             () => Assert.False(saved),
             () => Assert.False(closed));
     }
 
-    [Fact]
-    public async Task Successful_save_invokes_callback_and_closes_modal()
+    [Theory]
+    [InlineData(345, 345)]
+    [InlineData(null, 0)]
+    public async Task Copying_the_previous_balance_in_january_uses_the_december_balance_or_zero_if_missing(
+        int? decemberBalance,
+        double expected
+    )
     {
-        SetupMonthlyBalanceServiceSuccess();
+        _monthlyBalanceService.Setup(service => service.GetBalanceForMonthAsync(12, new DateOnly(2025, 12, 1)))
+            .ReturnsAsync(decemberBalance);
+        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(month: new DateOnly(2026, 1, 1));
 
-        var saved = false;
-        var closed = false;
-        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(
-            () => saved = true,
-            visible => closed = !visible);
+        await modal.GetByRole("button", "Copy balance from last month")
+            .ClickAsync();
 
-        await PressSaveButton(modal);
+        var amount = Assert.IsAssignableFrom<IHtmlInputElement>(modal.GetByLabelText("Balance Amount"));
+        Assert.Equal(expected, amount.ValueAsNumber);
+    }
 
-        Assert.Multiple(
-            () => Assert.True(saved),
-            () => Assert.True(closed));
+    private void RejectJuneBalance()
+    {
+        _monthlyBalanceService.Setup(service => service.AddMonthlyBalanceAsync(
+                It.Is<MonthlyBalanceCreateDTO>(balance
+                    => balance.AccountId == 12 && balance.BalanceDate == June && balance.Amount == 100m)))
+            .ReturnsAsync(Result.Failure(MonthlyBalanceErrors.AccountNotEligible));
     }
 
     [Fact]
-    public async Task Eligibility_error_is_cleared_when_month_changes()
+    public async Task Saving_the_supplied_month_notifies_the_parent_and_closes_the_dialog()
     {
-        // Arrange the modal with an eligibility error.
-        SetupMonthlyBalanceServiceError(MonthlyBalanceErrors.AccountNotEligible);
-        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal();
-        await PressSaveButton(modal);
-
-        // Act
-        await ChangeMonth(modal, new DateOnly(2000, 1, 1));
-
-        // Assert
-        Assert.Empty(modal.FindAll("[role='alert']"));
-    }
-
-    [Fact]
-    public async Task Balance_is_saved_after_correcting_month_following_eligibility_failure()
-    {
-        // Arrange the modal after an eligibility failure, then correct the month.
-        _monthlyBalanceService
-            .SetupSequence(service => service.AddMonthlyBalanceAsync(It.IsAny<MonthlyBalanceCreateDTO>()))
-            .ReturnsAsync(Result.Failure(MonthlyBalanceErrors.AccountNotEligible))
+        var may = June.AddMonths(-1);
+        _monthlyBalanceService.Setup(service => service.AddMonthlyBalanceAsync(
+                It.Is<MonthlyBalanceCreateDTO>(balance
+                    => balance.AccountId == 12 && balance.BalanceDate == may && balance.Amount == 100m)))
             .ReturnsAsync(Result.Success());
-
         var saved = false;
         var visibilityChanges = new List<bool>();
-        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(
-            () => saved = true,
-            visible => visibilityChanges.Add(visible));
+        IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(() => saved = true, visibilityChanges.Add, may);
 
         await PressSaveButton(modal);
-        await ChangeMonth(modal, new DateOnly(2000, 1, 1));
 
-        // Act
-        await PressSaveButton(modal);
-
-        // Assert
         Assert.Multiple(
             () => Assert.True(saved),
             () => Assert.Equal(new[] { false }, visibilityChanges));
     }
 
     [Fact]
-    public async Task Repeat_submission_is_disabled_while_balance_save_is_pending()
+    public async Task Save_button_is_disabled_while_a_balance_is_being_saved()
     {
         var completion = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
         _monthlyBalanceService.Setup(service => service.AddMonthlyBalanceAsync(It.IsAny<MonthlyBalanceCreateDTO>()))
@@ -120,7 +101,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
         try
         {
             await modal.WaitForAssertionAsync(() => Assert.True(
-                modal.GetByRole("button", "Save Transaction")
+                modal.GetByRole("button", "Save Balance")
                     .HasAttribute("disabled")));
         }
         finally
@@ -132,10 +113,12 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
 
     private IRenderedComponent<AddMonthlyBalanceModal> RenderModal(
         Action? onSaved = null,
-        Action<bool>? onVisibilityChanged = null
+        Action<bool>? onVisibilityChanged = null,
+        DateOnly? month = null
     )
     {
         return Render<AddMonthlyBalanceModal>(parameters => parameters.Add(component => component.IsVisible, true)
+            .Add(component => component.BalanceMonth, month ?? June)
             .Add(component => component.AccountId, 12)
             .Add(component => component.AccountName, "Savings")
             .Add(component => component.StartingBalance, 100m)
@@ -146,7 +129,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
                 {
                 }))
             .Add(
-                component => component.OnTransactionSaved,
+                component => component.OnBalanceSaved,
                 onSaved
                 ?? (() =>
                 {
@@ -155,25 +138,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
 
     private static Task PressSaveButton(IRenderedComponent<AddMonthlyBalanceModal> modal)
     {
-        return modal.GetByRole("button", "Save Transaction")
+        return modal.GetByRole("button", "Save Balance")
             .ClickAsync(new MouseEventArgs());
-    }
-
-    private static Task ChangeMonth(IRenderedComponent<AddMonthlyBalanceModal> modal, DateOnly month)
-    {
-        return modal.InvokeAsync(async () => await modal.FindComponent<MonthYearPicker>()
-            .Instance.ValueChanged.InvokeAsync(month));
-    }
-
-    private void SetupMonthlyBalanceServiceError(Error error)
-    {
-        _monthlyBalanceService.Setup(service => service.AddMonthlyBalanceAsync(It.IsAny<MonthlyBalanceCreateDTO>()))
-            .ReturnsAsync(Result.Failure(error));
-    }
-
-    private void SetupMonthlyBalanceServiceSuccess()
-    {
-        _monthlyBalanceService.Setup(service => service.AddMonthlyBalanceAsync(It.IsAny<MonthlyBalanceCreateDTO>()))
-            .ReturnsAsync(Result.Success());
     }
 }

@@ -25,17 +25,17 @@ public sealed class AccountQuerySqlTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Account_list_query_generates_expected_sql_with_correlated_balance_subquery()
+    public async Task Account_list_query_reads_only_accounts_in_id_order()
     {
-        await _repository.GetAllAsync(new DateOnly(2026, 1, 1));
+        await _repository.GetAllAsync();
 
         await Verify(_database.LastExecutedSql);
     }
 
     [Fact]
-    public async Task Account_details_query_generates_expected_sql_with_account_and_balance_filters()
+    public async Task Account_query_reads_only_the_requested_account_by_id()
     {
-        await _repository.GetByIdAsync(42, new DateOnly(2026, 1, 1));
+        await _repository.GetByIdAsync(42);
 
         await Verify(_database.LastExecutedSql);
     }

@@ -6,5 +6,7 @@ public interface IMonthlyBalanceService
 {
     Task<Result> AddMonthlyBalanceAsync(MonthlyBalanceCreateDTO monthlyBalanceCreateDto);
 
-    Task<decimal?> GetBalanceByDateAsync(int accountId, DateOnly monthDate);
+    Task<IReadOnlyList<MonthlyCheckinResponseDTO>> GetMonthlyBalancesForMonthAsync(DateOnly monthDate);
+
+    Task<decimal?> GetBalanceForMonthAsync(int accountId, DateOnly monthDate);
 }

@@ -4,9 +4,9 @@ namespace NetWorthTracker.Business.Features.Accounts.Persistence;
 
 public interface IAccountRepository
 {
-    Task<IReadOnlyList<AccountResponseDTO>> GetAllAsync(DateOnly selectedDate);
+    Task<IReadOnlyList<AccountResponseDTO>> GetAllAsync();
 
-    Task<AccountResponseDTO?> GetByIdAsync(int accountId, DateOnly selectedDate);
+    Task<AccountResponseDTO?> GetByIdAsync(int accountId);
 
     Task AddAsync(AccountCreateDTO account);
 }

@@ -1,0 +1,3 @@
+﻿SELECT "a"."Id", "a"."Name", "a"."Type", "a"."OpenDate", "a"."ClosedDate"
+FROM "accounts" AS "a"
+ORDER BY "a"."Id"
