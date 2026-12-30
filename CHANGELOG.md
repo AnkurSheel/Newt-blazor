@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0.0] - 2026-12-30
+
 ### Changed
 
 - In Account Management, Active now includes all accounts without a closing date, even those that open in the future. Closed includes all accounts with a closing date, even if that date is in the future.
