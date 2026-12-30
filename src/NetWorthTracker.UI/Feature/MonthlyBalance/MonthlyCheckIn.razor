@@ -3,8 +3,6 @@
 @using NetWorthTracker.Business.Features.MonthlyBalances.Api
 @using NetWorthTracker.UI.Feature.Account
 
-@inject IMonthlyBalanceService MonthlyBalanceService
-
 <PageHeader Title="Dashboard">
     <MonthNavigation/>
 </PageHeader>
@@ -53,17 +51,8 @@
                     <Template>
                         @{
                             var item = (MonthlyCheckinResponseDTO)context;
-                            if (item.BalanceOnDate.HasValue)
-                            {
-                                <span
-                                    class="font-mono text-sm font-semibold @(item.Type == AccountType.LIABILITY ? "text-account-liability" : "text-financial-positive")">
-                                    @(item.BalanceOnDate.Value.ToString("C2"))
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="font-mono text-xs text-foreground-muted italic">No Data</span>
-                            }
+                            var balanceStyle = !item.BalanceOnDate.HasValue ? "text-xs text-foreground-muted italic" : item.Type == AccountType.LIABILITY ? "text-sm font-semibold text-account-liability" : "text-sm font-semibold text-financial-positive";
+                            <span class="font-mono @balanceStyle">@FormatBalance(item)</span>
                         }
                     </Template>
                 </GridColumn>
@@ -74,7 +63,7 @@
                             var item = (MonthlyCheckinResponseDTO)context;
                             <button @onclick="() => OpenAddBalanceModal(item)"
                                     disabled="@item.BalanceOnDate.HasValue"
-                                    title="@(item.BalanceOnDate.HasValue ? $"Balance already recorded for {SelectedDate:MMM yyyy}" : "Add balance")"
+                                    title="@BalanceActionTitle(item)"
                                     class="px-2.5 py-1 text-xs font-medium rounded-md transition inline-flex items-center gap-1 text-brand-accent bg-brand-background/60 border border-control-outline hover:bg-brand-background-hover/80 cursor-pointer disabled:bg-background-page disabled:border-outline disabled:text-foreground-disabled disabled:cursor-not-allowed disabled:opacity-50">
                                 <span>+ Balance</span>
                             </button>
@@ -89,8 +78,8 @@
 
     <AddMonthlyBalanceModal @bind-IsVisible="_isBalanceModalOpen"
                             BalanceMonth="@SelectedDate"
-                            AccountId="@(_selectedAccountForBalance?.AccountId ?? 0)"
-                            AccountName="@(_selectedAccountForBalance?.Name ?? string.Empty)"
-                            StartingBalance="@(_selectedAccountForBalance?.BalanceOnDate ?? 0m)"
+                            AccountId="@SelectedAccountId"
+                            AccountName="@SelectedAccountName"
+                            StartingBalance="@StartingBalance"
                             OnBalanceSaved="Refresh"/>
 </div>

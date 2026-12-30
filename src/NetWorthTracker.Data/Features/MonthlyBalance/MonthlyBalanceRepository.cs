@@ -16,6 +16,14 @@ public class MonthlyBalanceRepository : IMonthlyBalanceRepository
         _dbContextFactory = dbContextFactory;
     }
 
+    public async Task<DateOnly?> GetLastBalanceMonthAsync(int accountId)
+    {
+        await using var db = await _dbContextFactory.CreateDbContextAsync();
+
+        return await db.MonthlyBalances.Where(balance => balance.AccountId == accountId)
+            .MaxAsync(balance => (DateOnly?)balance.MonthDate);
+    }
+
     public async Task AddAsync(MonthlyBalanceCreateDTO monthlyBalance)
     {
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync();

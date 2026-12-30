@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using NetWorthTracker.Business.Features.Accounts.Api;
 using NetWorthTracker.Business.Features.Accounts.Internal;
@@ -13,8 +14,12 @@ public static class ServiceRegistry
 {
     public static void ConfigureServices(IServiceCollection services)
     {
-        services.AddScoped<IAccountService, AccountService>();
-        services.AddScoped<IMonthlyBalanceService, MonthlyBalanceService>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<IAccountQueryService, AccountQueryService>();
+        services.AddScoped<IAccountClosureQueryService, AccountClosureQueryService>();
+        services.AddScoped<IAccountPersistenceService, AccountPersistenceService>();
+        services.AddScoped<IMonthlyBalanceQueryService, MonthlyBalanceQueryService>();
+        services.AddScoped<IMonthlyBalancePersistenceService, MonthlyBalancePersistenceService>();
         services.AddScoped<IFinancialSummaryService, FinancialSummaryService>();
     }
 }

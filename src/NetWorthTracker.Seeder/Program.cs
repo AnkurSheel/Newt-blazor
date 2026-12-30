@@ -43,8 +43,8 @@ using (var scope = host.Services.CreateScope())
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await dbContext.Database.MigrateAsync();
 
-    var accountService = scope.ServiceProvider.GetRequiredService<IAccountService>();
-    var monthlyBalanceService = scope.ServiceProvider.GetRequiredService<IMonthlyBalanceService>();
+    var accountService = scope.ServiceProvider.GetRequiredService<IAccountPersistenceService>();
+    var monthlyBalanceService = scope.ServiceProvider.GetRequiredService<IMonthlyBalancePersistenceService>();
 
     var csvDirectory = @"C:\Projects\NetWorthTracker\";
 
@@ -56,7 +56,7 @@ using (var scope = host.Services.CreateScope())
     Console.WriteLine("Data seeding completed.");
 }
 
-async Task SeedAccountsFromCsv(string csvDirectory, IAccountService accountService)
+async Task SeedAccountsFromCsv(string csvDirectory, IAccountPersistenceService accountService)
 {
     var acccountCsvPath = $@"{csvDirectory}accounts.csv";
 
@@ -78,7 +78,7 @@ async Task SeedAccountsFromCsv(string csvDirectory, IAccountService accountServi
     Console.WriteLine($"Seeded {records.Count} accounts.");
 }
 
-async Task SeedMonthlyBalancesFromCsv(string csvDirectory, IMonthlyBalanceService monthlyBalanceService)
+async Task SeedMonthlyBalancesFromCsv(string csvDirectory, IMonthlyBalancePersistenceService monthlyBalanceService)
 {
     var monthlyBalancesCsv = $@"{csvDirectory}monthly_balances.csv";
 

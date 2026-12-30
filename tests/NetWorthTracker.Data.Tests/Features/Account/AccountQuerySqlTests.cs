@@ -39,4 +39,14 @@ public sealed class AccountQuerySqlTests : IAsyncLifetime
 
         await Verify(_database.LastExecutedSql);
     }
+
+    [Fact]
+    public async Task Closure_updates_only_the_requested_open_account_after_its_opening_month()
+    {
+        await using var unitOfWork = await new UnitOfWorkFactory(_database).BeginAsync();
+
+        await _repository.TryCloseAsync(unitOfWork, 42, new DateOnly(2026, 12, 1));
+
+        await Verify(Assert.Single(_database.ExecutedCommands));
+    }
 }

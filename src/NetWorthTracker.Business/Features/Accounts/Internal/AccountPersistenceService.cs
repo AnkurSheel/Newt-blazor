@@ -1,27 +1,31 @@
 using NetWorthTracker.Business.Features.Accounts.Api;
 using NetWorthTracker.Business.Features.Accounts.Persistence;
+using NetWorthTracker.Business.Persistence;
 using NetWorthTracker.Business.Results;
 
 namespace NetWorthTracker.Business.Features.Accounts.Internal;
 
-internal sealed class AccountService : IAccountService
+internal sealed class AccountPersistenceService : IAccountPersistenceService
 {
     private readonly IAccountRepository _repository;
+    private readonly IAccountClosureQueryService _closureQueries;
+    private readonly IUnitOfWorkFactory _unitOfWorkFactory;
 
-    public AccountService(IAccountRepository repository)
+    public AccountPersistenceService(
+        IAccountRepository repository,
+        IAccountClosureQueryService closureQueries,
+        IUnitOfWorkFactory unitOfWorkFactory
+    )
     {
         _repository = repository;
-    }
-
-    public async Task<IReadOnlyList<AccountResponseDTO>> GetAccountsAsync()
-    {
-        return await _repository.GetAllAsync();
+        _closureQueries = closureQueries;
+        _unitOfWorkFactory = unitOfWorkFactory;
     }
 
     public async Task<Result> AddAccountAsync(AccountCreateDTO account)
     {
         var validationError = ValidateAccount(account);
-        if (validationError is not null)
+        if (validationError != null)
         {
             return Result.Failure(validationError);
         }
@@ -38,9 +42,25 @@ internal sealed class AccountService : IAccountService
         }
     }
 
-    public Task<AccountResponseDTO?> GetAccountByIdAsync(int accountId)
+    public async Task<Result> CloseAccountAsync(int accountId, DateOnly month)
     {
-        return _repository.GetByIdAsync(accountId);
+        var closingMonth = new DateOnly(month.Year, month.Month, 1);
+        // Reserve the SQLite writer before reading eligibility.
+        await using var unitOfWork = await _unitOfWorkFactory.BeginAsync();
+        var eligibility = await _closureQueries.GetAccountClosureEligibilityAsync(accountId);
+        if (eligibility == null || !eligibility.Allows(closingMonth))
+        {
+            return Result.Failure(AccountErrors.ClosureUnavailable);
+        }
+
+        if (!await _repository.TryCloseAsync(unitOfWork, accountId, closingMonth))
+        {
+            return Result.Failure(AccountErrors.ClosureUnavailable);
+        }
+
+        await unitOfWork.CommitAsync();
+
+        return Result.Success();
     }
 
     private static Error? ValidateAccount(AccountCreateDTO account)
@@ -68,6 +88,7 @@ internal sealed class AccountService : IAccountService
         var openingMonth = new DateOnly(account.OpenDate.Year, account.OpenDate.Month, 1);
         var closingDate = account.ClosedDate.Value;
         var closingMonth = new DateOnly(closingDate.Year, closingDate.Month, 1);
+
         return closingMonth > openingMonth;
     }
 }

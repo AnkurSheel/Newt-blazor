@@ -1,0 +1,3 @@
+﻿SELECT MAX("m"."MonthDate")
+FROM "monthly_balances" AS "m"
+WHERE "m"."AccountId" = @accountId

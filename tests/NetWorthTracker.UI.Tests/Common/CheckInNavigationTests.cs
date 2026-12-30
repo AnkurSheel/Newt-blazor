@@ -16,11 +16,11 @@ namespace NetWorthTracker.UI.Tests.Common;
 public sealed class CheckInNavigationTests : BunitContext
 {
     private static readonly DateOnly July = new(2026, 7, 1);
-    private readonly Mock<IMonthlyBalanceService> _balances = new();
+    private readonly Mock<IMonthlyBalanceQueryService> _balances = new();
 
     public CheckInNavigationTests()
     {
-        var accounts = new Mock<IAccountService>();
+        var accounts = new Mock<IAccountQueryService>();
         accounts.Setup(service => service.GetAccountsAsync()).ReturnsAsync([]);
         _balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(July.AddMonths(-1)))
             .ReturnsAsync([new MonthlyCheckinResponseDTO(1, "June account", AccountType.ASSET, null)]);
@@ -32,8 +32,10 @@ public sealed class CheckInNavigationTests : BunitContext
         this.ConfigureServices(services =>
         {
             services.AddSingleton(accounts.Object);
+            services.AddSingleton(Mock.Of<IAccountPersistenceService>());
             services.AddSingleton(_balances.Object);
             services.AddSingleton(summaries.Object);
+            services.AddSingleton(Mock.Of<IMonthlyBalancePersistenceService>());
         });
     }
 

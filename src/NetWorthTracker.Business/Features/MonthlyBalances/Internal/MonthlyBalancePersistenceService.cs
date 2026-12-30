@@ -5,15 +5,15 @@ using NetWorthTracker.Business.Results;
 
 namespace NetWorthTracker.Business.Features.MonthlyBalances.Internal;
 
-internal sealed class MonthlyBalanceService : IMonthlyBalanceService
+internal sealed class MonthlyBalancePersistenceService : IMonthlyBalancePersistenceService
 {
-    private readonly IAccountService _accountService;
     private readonly IMonthlyBalanceRepository _repository;
+    private readonly IAccountQueryService _accounts;
 
-    public MonthlyBalanceService(IMonthlyBalanceRepository repository, IAccountService accountService)
+    public MonthlyBalancePersistenceService(IMonthlyBalanceRepository repository, IAccountQueryService accounts)
     {
         _repository = repository;
-        _accountService = accountService;
+        _accounts = accounts;
     }
 
     public async Task<Result> AddMonthlyBalanceAsync(MonthlyBalanceCreateDTO monthlyBalanceCreateDto)
@@ -22,7 +22,7 @@ internal sealed class MonthlyBalanceService : IMonthlyBalanceService
             monthlyBalanceCreateDto.BalanceDate.Year,
             monthlyBalanceCreateDto.BalanceDate.Month,
             1);
-        var account = await _accountService.GetAccountByIdAsync(monthlyBalanceCreateDto.AccountId);
+        var account = await _accounts.GetAccountByIdAsync(monthlyBalanceCreateDto.AccountId);
         if (account == null || !account.IsOpenOn(monthDate))
         {
             return Result.Failure(MonthlyBalanceErrors.AccountNotEligible);
@@ -53,36 +53,9 @@ internal sealed class MonthlyBalanceService : IMonthlyBalanceService
         }
     }
 
-    public async Task<IReadOnlyList<MonthlyCheckinResponseDTO>> GetMonthlyBalancesForMonthAsync(DateOnly monthDate)
-    {
-        IReadOnlyList<AccountResponseDTO> accounts = await _accountService.GetAccountsAsync();
-        List<AccountResponseDTO> activeAccounts = accounts.Where(account => account.IsOpenOn(monthDate))
-            .ToList();
-
-        if (activeAccounts.Count == 0)
-        {
-            return [];
-        }
-
-        IReadOnlyList<MonthlyBalanceRow> rows = await _repository.GetBalancesForMonthAsync(monthDate);
-        Dictionary<int, decimal> balances = rows.ToDictionary(row => row.AccountId, row => row.Amount);
-
-        return activeAccounts.Select(account => new MonthlyCheckinResponseDTO(
-                account.Id,
-                account.Name,
-                account.Type,
-                balances.TryGetValue(account.Id, out var amount) ? amount : null))
-            .ToList();
-    }
-
-    public async Task<decimal?> GetBalanceForMonthAsync(int accountId, DateOnly monthDate)
-    {
-        return await _repository.GetBalanceForMonthAsync(accountId, monthDate);
-    }
-
     private async Task<bool> DoesMonthlyBalanceAlreadyExist(int accountId, DateOnly selectedDate)
     {
-        var monthlyBalance = await GetBalanceForMonthAsync(accountId, selectedDate);
+        var monthlyBalance = await _repository.GetBalanceForMonthAsync(accountId, selectedDate);
 
         return monthlyBalance != null;
     }

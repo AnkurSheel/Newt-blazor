@@ -17,11 +17,13 @@ namespace NetWorthTracker.UI.Tests.Feature.MonthlyBalance;
 public sealed class AddMonthlyBalanceModalTests : BunitContext
 {
     private static readonly DateOnly June = new(2026, 6, 1);
-    private readonly Mock<IMonthlyBalanceService> _monthlyBalanceService = new();
+    private readonly Mock<IMonthlyBalanceQueryService> _queries = new();
+    private readonly Mock<IMonthlyBalancePersistenceService> _monthlyBalanceService = new();
 
     public AddMonthlyBalanceModalTests()
     {
-        this.ConfigureServices(services => services.AddSingleton(_monthlyBalanceService.Object));
+        this.ConfigureServices(services => services.AddSingleton(_queries.Object)
+            .AddSingleton(_monthlyBalanceService.Object));
     }
 
     [Fact]
@@ -50,7 +52,7 @@ public sealed class AddMonthlyBalanceModalTests : BunitContext
         double expected
     )
     {
-        _monthlyBalanceService.Setup(service => service.GetBalanceForMonthAsync(12, new DateOnly(2025, 12, 1)))
+        _queries.Setup(service => service.GetBalanceForMonthAsync(12, new DateOnly(2025, 12, 1)))
             .ReturnsAsync(decemberBalance);
         IRenderedComponent<AddMonthlyBalanceModal> modal = RenderModal(month: new DateOnly(2026, 1, 1));
 

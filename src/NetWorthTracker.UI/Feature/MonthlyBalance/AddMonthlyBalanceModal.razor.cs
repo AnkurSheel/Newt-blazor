@@ -6,9 +6,20 @@ namespace NetWorthTracker.UI.Feature.MonthlyBalance;
 
 public partial class AddMonthlyBalanceModal
 {
+    private readonly IMonthlyBalanceQueryService _balanceQueries;
+    private readonly IMonthlyBalancePersistenceService _monthlyBalanceService;
     private decimal _balance;
     private string? _errorMessage;
     private bool _isSaving;
+
+    public AddMonthlyBalanceModal(
+        IMonthlyBalanceQueryService balanceQueries,
+        IMonthlyBalancePersistenceService monthlyBalanceService
+    )
+    {
+        _balanceQueries = balanceQueries;
+        _monthlyBalanceService = monthlyBalanceService;
+    }
 
     [Parameter]
     public bool IsVisible { get; set; }
@@ -31,6 +42,8 @@ public partial class AddMonthlyBalanceModal
     [Parameter]
     public EventCallback OnBalanceSaved { get; set; }
 
+    private string BalanceMonthLabel => BalanceMonth.ToString("MMMM yyyy");
+
     protected override void OnParametersSet()
     {
         _balance = StartingBalance;
@@ -39,7 +52,7 @@ public partial class AddMonthlyBalanceModal
     private async Task CopyBalanceFromLastMonthAsync()
     {
         var lastMonthDate = BalanceMonth.AddMonths(-1);
-        var lastMonthBalance = await MonthlyBalanceService.GetBalanceForMonthAsync(AccountId, lastMonthDate);
+        var lastMonthBalance = await _balanceQueries.GetBalanceForMonthAsync(AccountId, lastMonthDate);
         _balance = lastMonthBalance ?? 0.0m;
     }
 
@@ -54,7 +67,7 @@ public partial class AddMonthlyBalanceModal
         _errorMessage = null;
         try
         {
-            var result = await MonthlyBalanceService.AddMonthlyBalanceAsync(
+            var result = await _monthlyBalanceService.AddMonthlyBalanceAsync(
                 new MonthlyBalanceCreateDTO(AccountId, BalanceMonth, _balance));
             if (result.IsFailure)
             {

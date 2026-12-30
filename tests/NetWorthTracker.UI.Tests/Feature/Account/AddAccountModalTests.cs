@@ -15,7 +15,7 @@ namespace NetWorthTracker.UI.Tests.Feature.Account;
 
 public sealed class AddAccountModalTests : BunitContext
 {
-    private readonly Mock<IAccountService> _accountServiceMock = new();
+    private readonly Mock<IAccountPersistenceService> _accountServiceMock = new();
 
     public AddAccountModalTests()
     {
@@ -24,28 +24,7 @@ public sealed class AddAccountModalTests : BunitContext
             services.AddSingleton(_accountServiceMock.Object);
         });
     }
-
-    [Fact]
-    public async Task Date_error_is_shown_when_an_account_closes_in_its_opening_month()
-    {
-        var month = new DateOnly(2026, 4, 1);
-        _accountServiceMock.Setup(service => service.AddAccountAsync(It.IsAny<AccountCreateDTO>()))
-            .ReturnsAsync(Result.Success());
-        _accountServiceMock.Setup(service => service.AddAccountAsync(
-                It.Is<AccountCreateDTO>(account
-                    => account.Name == "Checking" && account.OpenDate == month && account.ClosedDate == month)))
-            .ReturnsAsync(Result.Failure(AccountErrors.InvalidDates));
-        IRenderedComponent<AddAccountModal> modal = RenderModal();
-        await EnterAccountNameAsync(modal, "Checking");
-        await PickerInteraction.ChangeMonthAsync(modal, "Open Date", month);
-        await modal.GetByRole("checkbox")
-            .ChangeAsync(new ChangeEventArgs { Value = true });
-        await PickerInteraction.ChangeMonthAsync(modal, "Closed Date", month);
-
-        await PressSaveButton(modal);
-
-        Assert.Single(modal.GetAllByRole("alert", AccountErrors.InvalidDates.Message));
-    }
+    
 
     [Fact]
     public async Task Account_dialog_stays_open_with_an_error_when_the_name_is_blank()

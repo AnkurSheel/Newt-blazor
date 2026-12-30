@@ -1,0 +1,8 @@
+@using Syncfusion.Blazor.SplitButtons
+<SfDropDownButton Content="&#x2022;&#x2022;&#x2022;" CssClass="account-actions e-flat e-caret-hide"
+                  aria-label="@($"Actions for {Account.Name}")">
+    <DropDownButtonEvents ItemSelected="RequestClosureAsync"/>
+    <DropDownMenuItems>
+        <DropDownMenuItem Text="Close account"/>
+    </DropDownMenuItems>
+</SfDropDownButton>

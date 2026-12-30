@@ -5,6 +5,12 @@ namespace NetWorthTracker.UI.Components;
 public partial class MonthYearPicker
 {
     [Parameter]
+    public DateTime Min { get; set; } = new(1900, 1, 1);
+
+    [Parameter]
+    public DateTime Max { get; set; } = new(2099, 12, 31);
+
+    [Parameter]
     public string Label { get; set; } = "Select Date";
 
     [Parameter]
