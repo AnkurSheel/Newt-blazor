@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0.0] - 2026-12-31
+
 ### Added
 
 - In Account Management, choose Close account from the Actions menu to close an account and keep its balance history. The closing month must be after the opening month and the last recorded balance, and no later than the current month. If you can't close the account yet, the dialog shows when you can.
