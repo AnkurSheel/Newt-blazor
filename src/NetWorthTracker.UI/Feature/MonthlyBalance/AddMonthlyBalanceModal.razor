@@ -1,7 +1,4 @@
-@using NetWorthTracker.Business.Features.MonthlyBalances.Api
 @using Syncfusion.Blazor.Popups
-@inject IMonthlyBalanceService MonthlyBalanceService
-
 <SfDialog Width="448px"
           Header="Add Balance"
           IsModal="true"
@@ -19,7 +16,7 @@
                         <dt class="text-foreground-muted">Account Name:</dt>
                         <dd class="font-semibold text-foreground [overflow-wrap:anywhere]">@AccountName</dd>
                         <dt class="text-foreground-muted">Month:</dt>
-                        <dd class="font-semibold text-foreground">@BalanceMonth.ToString("MMMM yyyy")</dd>
+                        <dd class="font-semibold text-foreground">@BalanceMonthLabel</dd>
                     </dl>
 
                     <div>
@@ -29,7 +26,7 @@
                             <input id="monthly-balance-amount" type="number" step="0.01" @bind="_balance"
                                    class="w-full min-w-0 bg-background-panel border border-control-outline text-foreground font-mono rounded-lg px-3 py-2 focus:border-brand-primary-hover"/>
                         </div>
-                        @if (_errorMessage is not null)
+                        @if (_errorMessage != null)
                         {
                             <p role="alert" class="mt-1 text-sm text-feedback-error">@_errorMessage</p>
                         }

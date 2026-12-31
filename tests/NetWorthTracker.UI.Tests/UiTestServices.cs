@@ -3,6 +3,8 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
+using NetWorthTracker.TestHelpers;
+
 namespace NetWorthTracker.UI.Tests.TestHelpers;
 
 internal static class UiTestServices

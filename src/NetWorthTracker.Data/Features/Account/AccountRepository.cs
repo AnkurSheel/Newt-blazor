@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 using NetWorthTracker.Business.Features.Accounts.Api;
 using NetWorthTracker.Business.Features.Accounts.Persistence;
+using NetWorthTracker.Business.Persistence;
 #endregion
 
 namespace NetWorthTracker.Data.Features.Account;
@@ -35,6 +36,16 @@ public class AccountRepository : IAccountRepository
                 dbContext.Accounts.AsNoTracking()
                     .Where(account => account.Id == accountId))
             .FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> TryCloseAsync(IUnitOfWork unitOfWork, int accountId, DateOnly month)
+    {
+        var dbContext = UnitOfWork.GetContext(unitOfWork);
+        var updated = await dbContext.Accounts.Where(account
+                => account.Id == accountId && account.ClosedDate == null && account.OpenDate < month)
+            .ExecuteUpdateAsync(update => update.SetProperty(account => account.ClosedDate, month));
+
+        return updated == 1;
     }
 
     public async Task AddAsync(AccountCreateDTO account)

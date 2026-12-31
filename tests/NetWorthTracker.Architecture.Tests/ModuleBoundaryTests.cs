@@ -20,7 +20,7 @@ namespace NetWorthTracker.Architecture.Tests
     public sealed class ModuleBoundaryTests
     {
         private const string FeaturesNamespace = "NetWorthTracker.Business.Features";
-        private static readonly ReflectionAssembly BusinessAssembly = typeof(IAccountService).Assembly;
+        private static readonly ReflectionAssembly BusinessAssembly = typeof(IAccountQueryService).Assembly;
         private static readonly ReflectionAssembly TestAssembly = typeof(ModuleBoundaryTests).Assembly;
 
         private static readonly ArchUnitArchitecture Architecture = new ArchLoader()
@@ -256,7 +256,7 @@ namespace NetWorthTracker.Business.Features.MonthlyBalances.Internal
 {
     public sealed class AccountApiConsumer
     {
-        public IAccountService? AccountService { get; set; }
+        public IAccountQueryService? AccountService { get; set; }
     }
 
     public sealed class AccountInternalConsumer

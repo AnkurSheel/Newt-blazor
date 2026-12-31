@@ -36,7 +36,8 @@
 
     <!-- Grid Container -->
     <div class="w-full overflow-x-auto rounded-xl border border-outline shadow-2xl bg-background-panel">
-        <SfGrid @key="_filterStatus" DataSource="@_filteredAccounts" TValue="AccountResponseDTO" AllowPaging="true"
+        <SfGrid AllowSelection="false" EnableHover="false"
+                @key="_filterStatus" DataSource="@_filteredAccounts" TValue="AccountResponseDTO" AllowPaging="true"
                 AllowSorting="true"
                 Width="100%">
             <GridPageSettings PageSize="10" PageSizes="true"></GridPageSettings>
@@ -70,7 +71,7 @@
                 {
                     <GridColumn Field="@nameof(AccountResponseDTO.ClosedDate)" HeaderText="Closed Date">
                         <Template>
-                            @if (context is AccountResponseDTO { ClosedDate: not null } account)
+                            @if (context is AccountResponseDTO account && account.ClosedDate != null)
                             {
                                 <span
                                     class="text-xs font-mono text-foreground-muted bg-background-page border border-outline px-2 py-1 rounded inline-block">
@@ -80,8 +81,33 @@
                         </Template>
                     </GridColumn>
                 }
+                @if (ShowActionsColumn)
+                {
+                    <GridColumn HeaderText="Actions" Width="90" AllowSorting="false">
+                        <Template>
+                            @if (context is AccountResponseDTO account && account.ClosedDate == null)
+                            {
+                                <AccountActions @key="account.Id" Account="account" OnClose="ShowCloseAccountModal"/>
+                            }
+                        </Template>
+                    </GridColumn>
+                }
             </GridColumns>
         </SfGrid>
     </div>
+    @if (_accountToClose != null)
+    {
+        <CloseAccountModal @key="_accountToClose.Id" Account="_accountToClose" OnCancel="DismissCloseAccountModal"
+                           OnClosed="AccountClosedAsync"/>
+    }
+    @if (_notice != null)
+    {
+        <div role="status"
+             class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex items-center gap-4 rounded-xl border border-outline-strong bg-background-panel p-4 shadow-xl text-foreground">
+            <span class="break-all">@_notice</span>
+            <button class="text-brand-accent shrink-0" @onclick="ViewClosed">View closed</button>
+            <button aria-label="Dismiss notification" @onclick="DismissNotice">&#x2715;</button>
+        </div>
+    }
     <AddAccountModal @bind-IsVisible="@_isOpen" OnAccountSaved="LoadAccountsAsync"/>
 </div>

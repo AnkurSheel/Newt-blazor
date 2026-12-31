@@ -28,6 +28,19 @@ public sealed class AccountRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Closing_an_account_is_rolled_back_when_the_transaction_is_disposed_without_committing()
+    {
+        var id = await AccountTestHelpers.AddAccount(_database);
+
+        await using (var unitOfWork = await new UnitOfWorkFactory(_database).BeginAsync())
+        {
+            Assert.True(await _repository.TryCloseAsync(unitOfWork, id, new DateOnly(2026, 6, 1)));
+        }
+
+        Assert.Null((await _repository.GetByIdAsync(id))!.ClosedDate);
+    }
+
+    [Fact]
     public async Task Database_rejects_account_dates_that_fall_after_the_first_day_of_the_month()
     {
         await using var context = await _database.CreateDbContextAsync();

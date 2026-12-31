@@ -14,6 +14,7 @@ using NetWorthTracker.Business.Results;
 using NetWorthTracker.TestHelpers;
 using NetWorthTracker.UI.Common;
 using NetWorthTracker.UI.Components;
+using NetWorthTracker.UI.Feature.Account;
 using NetWorthTracker.UI.Tests.TestHelpers;
 
 namespace NetWorthTracker.UI.Tests.Feature.Account;
@@ -21,14 +22,95 @@ namespace NetWorthTracker.UI.Tests.Feature.Account;
 public sealed class AccountListTests : BunitContext
 {
     private static readonly DateOnly June = new(2026, 6, 1);
-    private readonly Mock<IAccountService> _accounts = new();
+    private readonly Mock<IAccountClosureQueryService> _closureQueries = new();
+    private readonly Mock<IAccountPersistenceService> _persistence = new();
+    private readonly Mock<IAccountQueryService> _accounts = new();
 
     public AccountListTests()
     {
         this.ConfigureServices(services =>
         {
             services.AddSingleton(_accounts.Object);
+            services.AddSingleton(_closureQueries.Object);
+            services.AddSingleton(_persistence.Object);
         });
+    }
+
+    private async Task<IRenderedComponent<Routes>> OpenClosureAsync(DateOnly? latest = null, DateOnly? current = null)
+    {
+        var account = AccountTestHelpers.CreateAccountResponseDto(1, "Savings");
+        _accounts.SetupSequence(service => service.GetAccountsAsync())
+            .ReturnsAsync([account])
+            .ReturnsAsync([account with { ClosedDate = June }]);
+        _closureQueries.Setup(service => service.GetAccountClosureEligibilityAsync(1))
+            .ReturnsAsync(new AccountClosureEligibility(account.OpenDate, latest, current ?? June));
+        IRenderedComponent<Routes> page = OpenAccounts();
+        await page.GetByRole("button", "Actions for Savings")
+            .ClickAsync();
+        await page.GetByText("Close account")
+            .ClickAsync();
+
+        return page;
+    }
+
+    [Fact]
+    public async Task Current_balance_blocks_closure_until_the_following_month()
+    {
+        var december = new DateOnly(2026, 12, 1);
+        IRenderedComponent<Routes> page = await OpenClosureAsync(december, december);
+
+        IRenderedComponent<CloseAccountModal> dialog = page.FindComponent<CloseAccountModal>();
+        Assert.Contains(
+            "January 2027",
+            dialog.GetByRole("alert")
+                .TextContent);
+        Assert.Empty(dialog.FindComponents<MonthYearPicker>());
+        Assert.Empty(page.GetAllByRole("button", "Close account"));
+    }
+
+    [Fact]
+    public async Task Cancel_dismisses_closure_without_saving()
+    {
+        IRenderedComponent<Routes> page = await OpenClosureAsync();
+
+        await page.GetByRole("button", "Cancel")
+            .ClickAsync();
+
+        Assert.Empty(page.FindComponents<CloseAccountModal>());
+        _persistence.Verify(service => service.CloseAccountAsync(1, It.IsAny<DateOnly>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Failed_closure_keeps_the_dialog_open_with_an_error()
+    {
+        _persistence.Setup(service => service.CloseAccountAsync(1, June))
+            .ReturnsAsync(Result.Failure(AccountErrors.ClosureUnavailable));
+        IRenderedComponent<Routes> page = await OpenClosureAsync();
+
+        await page.GetByRole("button", "Close account")
+            .ClickAsync();
+
+        IRenderedComponent<CloseAccountModal> dialog = page.FindComponent<CloseAccountModal>();
+        Assert.Contains(
+            AccountErrors.ClosureUnavailable.Message,
+            dialog.GetByRole("alert")
+                .TextContent);
+    }
+
+    [Fact]
+    public async Task Closing_an_account_refreshes_active_accounts_and_links_to_closed_accounts()
+    {
+        _persistence.Setup(service => service.CloseAccountAsync(1, June))
+            .ReturnsAsync(Result.Success());
+        IRenderedComponent<Routes> page = await OpenClosureAsync(June.AddMonths(-1));
+
+        await page.GetByRole("button", "Close account")
+            .ClickAsync();
+
+        await page.WaitForAssertionAsync(() => Assert.Empty(page.FindComponents<AccountActions>()));
+        await page.GetByRole("button", "View closed")
+            .ClickAsync();
+        Assert.Equal("Jun 2026", AccountCell(page, "Savings", "Closed Date"));
     }
 
     [Fact]
@@ -129,7 +211,7 @@ public sealed class AccountListTests : BunitContext
         };
         _accounts.Setup(service => service.GetAccountsAsync())
             .ReturnsAsync(() => accounts.ToArray());
-        _accounts.Setup(service
+        _persistence.Setup(service
                 => service.AddAccountAsync(It.Is<AccountCreateDTO>(account => account.OpenDate == opening)))
             .Callback<AccountCreateDTO>(account => accounts.Add(
                 AccountTestHelpers.CreateAccountResponseDto(

@@ -22,6 +22,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\NetWorthTracker.Business\NetWorthTracker.Business.csproj"/>
         <ProjectReference Include="..\..\src\NetWorthTracker.Data\NetWorthTracker.Data.csproj"/>
+        <ProjectReference Include="..\NetWorthTracker.TestHelpers\NetWorthTracker.TestHelpers.csproj"/>
         <ProjectReference Include="..\..\src\NetWorthTracker.Common\NetWorthTracker.Common.csproj"/>
     </ItemGroup>
 

@@ -25,7 +25,7 @@ public sealed class MonthlyCheckInTests : BunitContext
     {
         var june = new DateOnly(2026, 6, 1);
         var pending = new TaskCompletionSource<IReadOnlyList<MonthlyCheckinResponseDTO>>();
-        var balances = new Mock<IMonthlyBalanceService>();
+        var balances = new Mock<IMonthlyBalanceQueryService>();
         balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(june))
             .Returns(pending.Task);
         balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(june.AddMonths(1)))
@@ -37,6 +37,7 @@ public sealed class MonthlyCheckInTests : BunitContext
         {
             services.AddSingleton(balances.Object);
             services.AddSingleton(summaries.Object);
+            services.AddSingleton(Mock.Of<IMonthlyBalancePersistenceService>());
         });
         IRenderedComponent<Routes> page = OpenCheckIn();
         await page.GetByRole("button", "Next month")
@@ -105,7 +106,7 @@ public sealed class MonthlyCheckInTests : BunitContext
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-NZ");
         var june = new DateOnly(2026, 6, 1);
         var july = june.AddMonths(1);
-        var balances = new Mock<IMonthlyBalanceService>();
+        var balances = new Mock<IMonthlyBalanceQueryService>();
         balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(It.IsAny<DateOnly>())).ReturnsAsync([]);
         var summaries = new Mock<IFinancialSummaryService>();
         summaries.Setup(service => service.GetMonthlySummary(june))
@@ -118,6 +119,7 @@ public sealed class MonthlyCheckInTests : BunitContext
         {
             services.AddSingleton(balances.Object);
             services.AddSingleton(summaries.Object);
+            services.AddSingleton(Mock.Of<IMonthlyBalancePersistenceService>());
         });
         IRenderedComponent<Routes> app = OpenCheckIn();
 
@@ -133,7 +135,7 @@ public sealed class MonthlyCheckInTests : BunitContext
         var month = new DateOnly(2026, 5, 1);
         const int accountId = 12;
         const decimal amount = 432m;
-        var balances = new Mock<IMonthlyBalanceService>();
+        var balances = new Mock<IMonthlyBalanceQueryService>();
         var summaries = new Mock<IFinancialSummaryService>();
         decimal? recorded = null;
         balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(month.AddMonths(1)))
@@ -146,7 +148,8 @@ public sealed class MonthlyCheckInTests : BunitContext
                 new MonthlyCheckinResponseDTO(5, "Cash", AccountType.ASSET, 20m),
                 new MonthlyCheckinResponseDTO(accountId, "Checking", AccountType.ASSET, recorded)
             ]);
-        balances.Setup(service => service.AddMonthlyBalanceAsync(
+        var persistence = new Mock<IMonthlyBalancePersistenceService>();
+        persistence.Setup(service => service.AddMonthlyBalanceAsync(
                 It.Is<MonthlyBalanceCreateDTO>(balance
                     => balance.AccountId == accountId && balance.BalanceDate == month && balance.Amount == amount)))
             .Callback(() => recorded = amount)
@@ -168,6 +171,7 @@ public sealed class MonthlyCheckInTests : BunitContext
 
         this.ConfigureServices(services =>
         {
+            services.AddSingleton(persistence.Object);
             services.AddSingleton(balances.Object);
             services.AddSingleton(summaries.Object);
         });
@@ -219,7 +223,7 @@ public sealed class MonthlyCheckInTests : BunitContext
         var june = new DateOnly(2026, 6, 1);
         var july = june.AddMonths(1);
         var summaries = new Mock<IFinancialSummaryService>();
-        var balances = new Mock<IMonthlyBalanceService>();
+        var balances = new Mock<IMonthlyBalanceQueryService>();
         balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(june))
             .ReturnsAsync([new MonthlyCheckinResponseDTO(1, "June account", AccountType.ASSET, juneBalance)]);
         balances.Setup(service => service.GetMonthlyBalancesForMonthAsync(july))
@@ -230,6 +234,7 @@ public sealed class MonthlyCheckInTests : BunitContext
         {
             services.AddSingleton(balances.Object);
             services.AddSingleton(summaries.Object);
+            services.AddSingleton(Mock.Of<IMonthlyBalancePersistenceService>());
         });
         return OpenCheckIn();
     }

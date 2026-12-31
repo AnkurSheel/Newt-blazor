@@ -6,6 +6,20 @@ namespace NetWorthTracker.UI.Feature.Account;
 
 public partial class AddAccountModal
 {
+    private readonly IAccountPersistenceService _accountService;
+    private readonly TimeProvider _clock;
+    private AccountType _newAccountType;
+    private string _newAccountName = string.Empty;
+    private DateOnly? _openDate;
+    private string? _accountNameError;
+    private bool _isSaving;
+
+    public AddAccountModal(IAccountPersistenceService accountService, TimeProvider clock)
+    {
+        _accountService = accountService;
+        _clock = clock;
+    }
+
     [Parameter]
     public bool IsVisible { get; set; }
 
@@ -15,23 +29,10 @@ public partial class AddAccountModal
     [Parameter]
     public EventCallback OnAccountSaved { get; set; }
 
-
-    private AccountType _newAccountType;
-    private string _newAccountName = string.Empty;
-    private bool _isAccountClosed;
-    private DateOnly? _closedDate;
-    private DateOnly? _openDate;
-    private string? _accountNameError;
-    private string? _accountDateError;
-    private bool _isSaving;
-
-    [Inject]
-    private TimeProvider Clock { get; set; } = null!;
-
     protected override void OnInitialized()
     {
         _openDate = DateOnly.FromDateTime(
-            Clock.GetLocalNow()
+            _clock.GetLocalNow()
                 .DateTime);
     }
 
@@ -40,7 +41,6 @@ public partial class AddAccountModal
         if (!value)
         {
             ClearAccountNameError();
-            ClearAccountDateError();
         }
 
         IsVisible = value;
@@ -53,16 +53,6 @@ public partial class AddAccountModal
         ResetForm();
     }
 
-    private void ToggleClosedState(ChangeEventArgs e)
-    {
-        ClearAccountDateError();
-        _isAccountClosed = (bool)(e.Value ?? false);
-        if (!_isAccountClosed)
-        {
-            _closedDate = null;
-        }
-    }
-
     private async Task SaveAccount()
     {
         if (_isSaving)
@@ -72,27 +62,19 @@ public partial class AddAccountModal
 
         _isSaving = true;
         ClearAccountNameError();
-        ClearAccountDateError();
         var submittedName = _newAccountName;
         try
         {
-            if (_openDate is not null)
+            if (_openDate != null)
             {
-                var result = await AccountService.AddAccountAsync(
-                    new AccountCreateDTO(submittedName, _newAccountType, _openDate.Value, _closedDate));
+                var result = await _accountService.AddAccountAsync(
+                    new AccountCreateDTO(submittedName, _newAccountType, _openDate.Value, null));
 
                 if (result.IsFailure)
                 {
                     if (IsVisible && _newAccountName == submittedName)
                     {
-                        if (result.Error == AccountErrors.InvalidDates)
-                        {
-                            _accountDateError = result.Error.Message;
-                        }
-                        else
-                        {
-                            _accountNameError = result.Error.Message;
-                        }
+                        _accountNameError = result.Error.Message;
                     }
 
                     return;
@@ -113,16 +95,9 @@ public partial class AddAccountModal
         _accountNameError = null;
     }
 
-    private void ClearAccountDateError()
-    {
-        _accountDateError = null;
-    }
-
     private void ResetForm()
     {
         _newAccountName = string.Empty;
         _newAccountType = AccountType.ASSET;
-        _isAccountClosed = false;
-        _closedDate = null;
     }
 }

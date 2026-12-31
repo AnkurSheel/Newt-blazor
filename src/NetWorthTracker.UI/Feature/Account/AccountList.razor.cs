@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
-
-using NetWorthTracker.Business.Features.Accounts.Api;
+﻿using NetWorthTracker.Business.Features.Accounts.Api;
 
 namespace NetWorthTracker.UI.Feature.Account;
 
@@ -10,15 +8,50 @@ public partial class AccountList
         .Except(new[] { AccountFilter.DoNotUse })
         .ToArray();
 
+    private readonly IAccountQueryService _accountService;
     private IReadOnlyList<AccountResponseDTO> _accounts = [];
     private IReadOnlyList<AccountResponseDTO> _filteredAccounts = [];
     private AccountFilter _filterStatus = AccountFilter.Active;
     private bool _isOpen;
+    private AccountResponseDTO? _accountToClose;
+    private string? _notice;
 
-    [Inject]
-    private IAccountService AccountService { get; set; } = null!;
+    public AccountList(IAccountQueryService accountService)
+    {
+        _accountService = accountService;
+    }
+
+    private bool ShowActionsColumn => _filterStatus != AccountFilter.Closed;
 
     private bool ShowClosedDateColumn => _filterStatus != AccountFilter.Active;
+
+    private void ShowCloseAccountModal(AccountResponseDTO account)
+    {
+        _accountToClose = account;
+    }
+
+    private void DismissCloseAccountModal()
+    {
+        _accountToClose = null;
+    }
+
+    private void DismissNotice()
+    {
+        _notice = null;
+    }
+
+    private async Task AccountClosedAsync()
+    {
+        _notice = $"{_accountToClose!.Name} closed";
+        _accountToClose = null;
+        await LoadAccountsAsync();
+    }
+
+    private void ViewClosed()
+    {
+        _notice = null;
+        SelectFilter(AccountFilter.Closed);
+    }
 
     private static string FormatClosedDate(AccountResponseDTO account)
     {
@@ -49,7 +82,7 @@ public partial class AccountList
 
     private async Task LoadAccountsAsync()
     {
-        _accounts = await AccountService.GetAccountsAsync();
+        _accounts = await _accountService.GetAccountsAsync();
         SelectFilter(_filterStatus);
     }
 

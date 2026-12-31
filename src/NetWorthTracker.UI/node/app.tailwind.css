@@ -42,6 +42,9 @@
   --color-account-liability-focus: var(--color-rose-500);
   --color-account-liability-outline: var(--color-rose-800);
   --color-account-liability-background: var(--color-rose-950);
+    --color-feedback-warning: var(--color-amber-300);
+    --color-feedback-warning-background: var(--color-amber-950);
+    --color-feedback-warning-outline: var(--color-amber-800);
   --color-feedback-error: var(--color-rose-400);
   --color-feedback-error-focus: var(--color-rose-500);
   --color-feedback-error-outline: var(--color-rose-800);
@@ -86,6 +89,9 @@
     --color-brand-background: var(--color-background-interactive);
     --color-brand-background-hover: var(--color-background-hover);
 
+    --color-feedback-warning: #713f12;
+    --color-feedback-warning-background: #fffbeb;
+    --color-feedback-warning-outline: #d97706;
     --color-financial-positive: #116341;
     --color-financial-positive-emphasis: #178255;
     --color-financial-positive-outline: #a7d7bd;
@@ -275,6 +281,30 @@
     color: var(--color-foreground);
 }
 
+:root .account-dialog.e-dialog,
+:root .account-dialog.e-dialog .e-dlg-content {
+    background: var(--color-background-page);
+    color: var(--color-foreground);
+    border-color: var(--color-outline);
+    padding: 0;
+}
+
+:root .account-dialog.e-dialog {
+    max-width: calc(100% - 2rem);
+    border-radius: 0.75rem;
+}
+
+:root .e-grid button.account-actions.e-btn {
+    color: var(--color-foreground);
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+:root .e-grid button.account-actions.e-btn:is(:hover, :active, .e-active) {
+    background: var(--color-background-interactive);
+}
+
 /* The host's default link color sits outside Tailwind's utility layer. */
 :root nav a {
     color: var(--color-foreground-muted);
@@ -301,6 +331,12 @@
 :root .e-dialog .e-input-group:focus-within {
     outline: 2px solid var(--color-focus-indicator) !important;
     outline-offset: 2px;
+}
+
+/* Initial focus announces the heading. Preserve the keyboard ring on the dismiss button. */
+:root .account-dialog.e-dialog h3[autofocus]:focus,
+:root .account-dialog.e-dialog .account-dismiss:focus:not(:focus-visible) {
+    outline: none !important;
 }
 
 :root .e-input-group :focus-visible {

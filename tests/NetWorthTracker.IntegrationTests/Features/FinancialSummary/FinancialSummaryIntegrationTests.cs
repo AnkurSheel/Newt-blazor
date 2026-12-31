@@ -25,12 +25,14 @@ public sealed class FinancialSummaryIntegrationTests
             var services = scope.ServiceProvider;
             await services.GetRequiredService<AppDbContext>()
                 .Database.MigrateAsync();
-            var accounts = services.GetRequiredService<IAccountService>();
+            var accounts = services.GetRequiredService<IAccountPersistenceService>();
             var created =
                 await accounts.AddAccountAsync(new AccountCreateDTO("Savings", AccountType.ASSET, month, null));
             Assert.True(created.IsSuccess);
-            var account = Assert.Single(await accounts.GetAccountsAsync());
-            var balances = services.GetRequiredService<IMonthlyBalanceService>();
+            var account = Assert.Single(
+                await services.GetRequiredService<IAccountQueryService>()
+                    .GetAccountsAsync());
+            var balances = services.GetRequiredService<IMonthlyBalancePersistenceService>();
             var recorded =
                 await balances.AddMonthlyBalanceAsync(new MonthlyBalanceCreateDTO(account.Id, month, 125.50m));
             Assert.True(recorded.IsSuccess);

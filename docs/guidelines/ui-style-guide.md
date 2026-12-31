@@ -121,7 +121,7 @@ NetWorthTracker.UI/
 1. **Code-Behind Required:** Keep `.razor` for markup and `.razor.cs` for component logic (`partial class`).
 2. **Feature Isolation:** Place feature-specific modals, pages, and subcomponents inside `Feature/{FeatureName}/`.
 3. **Reusable Widgets:** Place shared, reusable components without business logic inside `Components/`.
-4. **Service Injection:** Inject service contracts (`IAccountService`, `IFinancialSummaryService`), never direct DbContext or repositories.
+4. **Service Injection:** Inject service contracts (`IAccountQueryService`, `IAccountPersistenceService`, `IFinancialSummaryService`), never direct DbContext or repositories.
 5. **SVG Icons as Dedicated Components:** Every SVG icon must be its own reusable component in the `Components/Icons/` folder rather than inlined directly in pages, modals, or layout markup.
 
 ---

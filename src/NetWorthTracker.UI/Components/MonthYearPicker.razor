@@ -7,6 +7,8 @@
         </label>
     }
     <SfDatePicker TValue="DateOnly?"
+                  Min="@Min"
+                  Max="@Max"
                   Value="@Value"
                   ValueChanged="OnValueChanged"
                   ValueExpression="() => Value"

@@ -1,0 +1,3 @@
+﻿UPDATE "accounts" AS "a"
+SET "ClosedDate" = @p
+WHERE "a"."Id" = @accountId AND "a"."ClosedDate" IS NULL AND "a"."OpenDate" < @month

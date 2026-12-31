@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 
 using NetWorthTracker.Business.Features.FinancialSummary.Api;
+using NetWorthTracker.TestHelpers;
 using NetWorthTracker.UI.Common;
 using NetWorthTracker.UI.Components.Charts;
 using NetWorthTracker.UI.Tests.TestHelpers;
