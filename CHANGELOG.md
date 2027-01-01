@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Year-over-year dashboard charts now space years consistently, including when the current year is incomplete.
+
 ## [0.6.0.0] - 2026-12-31
 
 ### Added
