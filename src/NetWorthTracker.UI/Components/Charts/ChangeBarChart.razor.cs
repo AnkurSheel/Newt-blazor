@@ -70,7 +70,7 @@ public partial class ChangeBarChart
             : $"Percentage change unavailable for {point.Period:MMM yyyy}";
 
         builder.OpenComponent<ChartAnnotation>(0);
-        builder.AddAttribute(1, nameof(ChartAnnotation.X), point.Period.ToDateTime(TimeOnly.MinValue));
+        builder.AddAttribute(1, nameof(ChartAnnotation.X), point.AxisPeriod.ToDateTime(TimeOnly.MinValue));
         builder.AddAttribute(2, nameof(ChartAnnotation.Y), "0");
         builder.AddAttribute(3, nameof(ChartAnnotation.CoordinateUnits), Units.Point);
         builder.AddAttribute(4, nameof(ChartAnnotation.Region), Regions.Series);

@@ -27,7 +27,8 @@
                 @PercentageStatusAnnotations
             </ChartAnnotations>
             <ChartSeriesCollection>
-                <ChartSeries DataSource="@DisplayData" XName="Period" YName="DisplayedValue" PointColorMapping="Color"
+                <ChartSeries DataSource="@DisplayData" XName="AxisPeriod" YName="DisplayedValue"
+                             PointColorMapping="Color"
                              TooltipMappingName="@(CapValues ? "Tooltip" : string.Empty)" Type="ChartSeriesType.Column">
                     <ChartCornerRadius TopLeft="3" TopRight="3"/>
                     <ChartEmptyPointSettings Mode="EmptyPointMode.Gap"/>

@@ -35,7 +35,13 @@ internal static class TrendChartDataMapper
                 AddMissingPeriods(data, trends[i - 1].SelectedDate, trend.SelectedDate, yearly);
             }
 
-            data.Add(new ChartData(trend.SelectedDate, selectValue(trend)));
+            // Keep annual points a full year apart even when the latest year is incomplete.
+            var period = trend.SelectedDate;
+            data.Add(
+                new ChartData(period, selectValue(trend))
+                {
+                    AxisPeriod = yearly ? new DateOnly(period.Year, 1, 1) : period
+                });
         }
 
         return data;

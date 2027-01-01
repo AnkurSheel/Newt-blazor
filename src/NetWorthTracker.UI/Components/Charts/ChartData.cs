@@ -5,6 +5,7 @@ public class ChartData
     public ChartData(DateOnly period, double? value)
     {
         Period = period;
+        AxisPeriod = period;
         Value = value;
         DisplayedValue = value;
     }
@@ -12,6 +13,8 @@ public class ChartData
     public string Color => Value.GetValueOrDefault() >= 0 ? "var(--color-chart-positive)" : "var(--color-chart-negative)";
 
     public DateOnly Period { get; }
+
+    public DateOnly AxisPeriod { get; init; }
 
     public double? Value { get; }
 
@@ -30,6 +33,7 @@ public class ChartData
 
         var capped = new ChartData(Period, Value)
         {
+            AxisPeriod = AxisPeriod,
             DisplayedValue = displayedValue,
             IsPercentageOutlier = isOutlier,
             Tooltip = Value.HasValue

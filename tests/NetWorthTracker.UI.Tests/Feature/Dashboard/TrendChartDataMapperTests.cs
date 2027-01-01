@@ -7,6 +7,26 @@ namespace NetWorthTracker.UI.Tests.Feature.Dashboard;
 public sealed class TrendChartDataMapperTests
 {
     [Fact]
+    public void Annual_charts_space_December_and_the_following_January_a_year_apart()
+    {
+        var december = new DateOnly(2026, 12, 1);
+        var january = new DateOnly(2027, 1, 1);
+        DateOnly[] expected = [new(2026, 1, 1), january];
+
+        var result = TrendChartDataMapper.Map(
+            [new TrendDTO(december, 100m, 10m, 0.1f), new TrendDTO(january, 120m, 20m, 0.2f)],
+            true);
+
+        Assert.Multiple(
+            () => Assert.Equal(expected, result.Cumulative.Select(point => point.AxisPeriod)),
+            () => Assert.Equal(expected, result.AbsoluteChange.Select(point => point.AxisPeriod)),
+            () => Assert.Equal(
+                expected,
+                result.PercentChange.Select(point => point.WithPercentageCap(1)
+                    .AxisPeriod)));
+    }
+
+    [Fact]
     public void Chart_values_preserve_every_dollar_even_for_large_amounts()
     {
         var period = new DateOnly(2026, 6, 1);
